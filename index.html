@@ -683,10 +683,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
-<script src="opening-guides.js"></script>
+<script src="opening-guides.js?v=20261220"></script>
 <script>
     'use strict';
-    const maps2={"Archipelago": [{"label": "Yellow + Green", "file": "maps-2v2/Archipelago.png"}], "Black Forest": [{"label": "Blue + Green", "file": "maps-2v2/Black Forest - Blue + Green - Opening.png"}, {"label": "Orange + Green", "file": "maps-2v2/Black Forest - Orange + Green - Opening.png"}, {"label": "Red + Blue", "file": "maps-2v2/Black Forest - Red + Blue - Opening.png"}, {"label": "Red + Orange", "file": "maps-2v2/Black Forest - Red + Orange - Opening.png"}], "Caldera": [{"label": "Blue + Green", "file": "maps-2v2/Caldera_Blue_Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Caldera_Red_Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Caldera_Yellow_Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Caldera_Yellow_Red.png"}], "Emerald Jungle": [{"label": "Blue + Green", "file": "maps-2v2/Emerald Jungle - Blue + Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Emerald Jungle - Red + Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Emerald Jungle - Yellow + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Emerald Jungle - Yellow + Red.png"}], "Frostpeak": [{"label": "Blue + Green", "file": "maps-2v2/Frostpeak - Blue + Green - order.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Frostpeak - Green + Yellow - order.png"}, {"label": "Red + Blue", "file": "maps-2v2/Frostpeak - Red + Blue - order.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Frostpeak - Yellow + Red - order.png"}], "Heartland": [{"label": "Blue + Green", "file": "maps-2v2/Heartland - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Heartland - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Heartland - Red + Blue.png"}, {"label": "Red + Yellow", "file": "maps-2v2/Heartland - Red + Yellow.png"}], "Mirefen": [{"label": "Blue + Green", "file": "maps-2v2/Mirefen - Blue + Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Mirefen - Red + Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Mirefen - Yellow + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Mirefen - Yellow + Red.png"}], "Oasis": [{"label": "Blue + Green", "file": "maps-2v2/Oasis - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Oasis - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Oasis - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Oasis - Yellow + Red.png"}], "Riverlands": [{"label": "Blue + Green", "file": "maps-2v2/Riverlands - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Riverlands - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Riverlands - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Riverlands - Yellow + Red.png"}], "Sakura Vale": [{"label": "Blue + Green", "file": "maps-2v2/Sakura Vale - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Sakura Vale - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Sakura Vale - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Sakura Vale - Yellow + Red.png"}], "Savanna": [{"label": "Blue + Green", "file": "maps-2v2/Savanna - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Savanna - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Savanna - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Savanna - Yellow + Red.png"}], "Violet Highway": [{"label": "Blue + Green", "file": "maps-2v2/Violet Highway - Blue + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Violet Highway - Yellow + Red.png"}]},names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
+    const maps2={"Archipelago": [{"label": "Yellow + Green", "file": "maps-2v2/Archipelago.png"}], "Black Forest": [{"label": "Blue + Green", "file": "maps-2v2/Black Forest - Blue + Green - Opening.png"}, {"label": "Orange + Green", "file": "maps-2v2/Black Forest - Orange + Green - Opening.png"}, {"label": "Red + Blue", "file": "maps-2v2/Black Forest - Red + Blue - Opening.png"}, {"label": "Red + Orange", "file": "maps-2v2/Black Forest - Red + Orange - Opening.png"}], "Caldera": [{"label": "Blue + Green", "file": "maps-2v2/Caldera_Blue_Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Caldera_Red_Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Caldera_Yellow_Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Caldera_Yellow_Red.png"}], "Emerald Jungle": [{"label": "Blue + Green", "file": "maps-2v2/Emerald Jungle - Blue + Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Emerald Jungle - Red + Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Emerald Jungle - Yellow + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Emerald Jungle - Yellow + Red.png"}], "Frostpeak": [{"label": "Blue + Green", "file": "maps-2v2/Frostpeak - Blue + Green - order.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Frostpeak - Green + Yellow - order.png"}, {"label": "Red + Blue", "file": "maps-2v2/Frostpeak - Red + Blue - order.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Frostpeak - Yellow + Red - order.png"}], "Heartland": [{"label": "Red + Blue", "file": "maps-2v2/Heartland - Red + Blue.png"}, {"label": "Blue + Green", "file": "maps-2v2/Heartland - Blue + Green.png"}, {"label": "Red + Yellow", "file": "maps-2v2/Heartland - Red + Yellow.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Heartland - Green + Yellow.png"}], "Mirefen": [{"label": "Blue + Green", "file": "maps-2v2/Mirefen - Blue + Green.png"}, {"label": "Red + Blue", "file": "maps-2v2/Mirefen - Red + Blue.png"}, {"label": "Yellow + Green", "file": "maps-2v2/Mirefen - Yellow + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Mirefen - Yellow + Red.png"}], "Oasis": [{"label": "Blue + Green", "file": "maps-2v2/Oasis - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Oasis - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Oasis - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Oasis - Yellow + Red.png"}], "Riverlands": [{"label": "Blue + Green", "file": "maps-2v2/Riverlands - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Riverlands - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Riverlands - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Riverlands - Yellow + Red.png"}], "Sakura Vale": [{"label": "Blue + Green", "file": "maps-2v2/Sakura Vale - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Sakura Vale - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Sakura Vale - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Sakura Vale - Yellow + Red.png"}], "Savanna": [{"label": "Blue + Green", "file": "maps-2v2/Savanna - Blue + Green.png"}, {"label": "Green + Yellow", "file": "maps-2v2/Savanna - Green + Yellow.png"}, {"label": "Red + Blue", "file": "maps-2v2/Savanna - Red + Blue.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Savanna - Yellow + Red.png"}], "Violet Highway": [{"label": "Blue + Green", "file": "maps-2v2/Violet Highway - Blue + Green.png"}, {"label": "Yellow + Red", "file": "maps-2v2/Violet Highway - Yellow + Red.png"}]},names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
 
     const landing = document.querySelector('#landing');
     const catalog = document.querySelector('#catalog');
@@ -694,7 +694,6 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     const search = document.querySelector('#search');
     const viewer = document.querySelector('#viewer');
     const viewerContent = document.querySelector('#viewer-content');
-    const viewerMap = document.querySelector('.viewer-map');
     const viewerImage = document.querySelector('#full');
     const viewerArtFrame = document.querySelector('.viewer-art-frame');
     const viewerError = document.querySelector('#viewer-error');
@@ -726,6 +725,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       left: ['Left Leader', 'Левый лидер'], right: ['Right Leader', 'Правый лидер'],
       leftSide: ['Left side', 'Левая сторона'], rightSide: ['Right side', 'Правая сторона'],
       topSide: ['Top side', 'Верхняя сторона'], bottomSide: ['Bottom side', 'Нижняя сторона'],
+      topLeft: ['Top left', 'Сверху слева'], topRight: ['Top right', 'Сверху справа'],
+      bottomLeft: ['Bottom left', 'Снизу слева'], bottomRight: ['Bottom right', 'Снизу справа'],
       viewMap: ['View map', 'Открыть карту'],
       previousLayout: ['Previous layout', 'Предыдущий вариант'], nextLayout: ['Next layout', 'Следующий вариант'],
       Blue: ['Blue', 'Синий'], Green: ['Green', 'Зелёный'], Yellow: ['Yellow', 'Жёлтый'],
@@ -733,6 +734,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       footer: ['TERRITORIES ATLAS · Unofficial fan project', 'TERRITORIES ATLAS · Неофициальный проект'],
       close: ['✕  Close', '✕  Закрыть'],
       resolution: ['Full map layout / Original resolution', 'Полная карта / Исходное разрешение'],
+      soloPlants: ['P1–P4 show the order for your first four Power Plants.', 'P1–P4 — порядок постройки первых четырёх станций.'],
+      teamPlants: ['Follow P1–P4 in your capital’s color. Each ally’s order accounts for travel time and payback.', 'У каждого союзника свои P1–P4 в цвете столицы. Порядок учитывает доставку и окупаемость.'],
+      neutralPlants: ['Neutral plants have no number.', 'Нейтральные станции без номера.'],
       openOriginal: ['Open original image ↗', 'Открыть оригинал ↗'],
       missing: ['Map image could not be loaded.', 'Не удалось загрузить изображение карты.'],
       openingSteps: ['Opening steps', 'Стартовые шаги'], hideSteps: ['Hide steps', 'Скрыть шаги'],
@@ -754,18 +758,34 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       'Red + Yellow': 'leftSide', 'Yellow + Red': 'leftSide', 'Red + Orange': 'leftSide',
     };
 
+    const reversedSides = {
+      'Blue + Green': 'leftSide', 'Green + Yellow': 'topSide',
+      'Red + Blue': 'bottomSide', 'Yellow + Red': 'rightSide',
+    };
+    const mapSideLabels = {
+      'Sakura Vale': reversedSides,
+      'Violet Highway': reversedSides,
+      Heartland: {
+        'Red + Blue': 'topLeft', 'Blue + Green': 'topRight',
+        'Red + Yellow': 'bottomLeft', 'Green + Yellow': 'bottomRight',
+      },
+    };
+
+    function mapImage(file) {
+      return file + (file.startsWith('maps-2v2/') ? '?v=20261223-2' : '?v=20261220');
+    }
+
     function getOptions(name) {
       if (activeMode === '1v1') {
-        return ['left', 'right'].map(side => ({ side, file: openingGuides[name][side].file }));
+        return ['left', 'right'].map(side => ({ side, file: mapImage(openingGuides[name][side].file) }));
       }
       const options = maps2[name] || [];
-      if (name === 'Archipelago' || name === 'Sakura Vale') {
-        return options.slice(0, 1).map(option => ({ ...option, sideLabel: 'viewMap' }));
-      }
-      if (name === 'Violet Highway') {
-        return options.map(option => ({ ...option, sideLabel: option.label === 'Blue + Green' ? 'leftSide' : 'rightSide' }));
-      }
-      return options.map(option => ({ ...option, sideLabel: teamSideLabels[option.label] }));
+      const sides = mapSideLabels[name] ?? teamSideLabels;
+      return options.map(option => ({
+        ...option,
+        file: mapImage(option.file),
+        sideLabel: options.length === 1 ? 'viewMap' : sides[option.label],
+      }));
     }
 
     function optionName(option) {
@@ -827,6 +847,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       viewerCounter.textContent = `${index + 1} / ${options.length}`;
       viewerImage.alt = `${name} — ${label}`;
       viewerError.textContent = t('missing');
+      const order = t(mode === '1v1' ? 'soloPlants' : 'teamPlants');
+      document.querySelector('.viewer-foot [data-i18n="resolution"]').textContent = order + ' ' + t('neutralPlants');
       if (!openingPanel.hidden) renderOpening();
       guideToggle.textContent = t(openingPanel.hidden ? 'openingSteps' : 'hideSteps');
     }
@@ -995,7 +1017,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     document.querySelector('#viewer-prev').addEventListener('click', () => navigateViewer(-1));
     document.querySelector('#viewer-next').addEventListener('click', () => navigateViewer(1));
     viewer.addEventListener('keydown', event => {
-      if (viewerNavigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      if (event.defaultPrevented || viewerNavigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       navigateViewer(event.key === 'ArrowLeft' ? -1 : 1);
     });
@@ -1016,7 +1038,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     guideToggle.addEventListener('click', () => {
       const reveal = openingPanel.hidden;
       setOpeningVisible(reveal);
-      viewerContent.scrollTop = reveal ? viewerMap.offsetHeight : 0;
+      if (reveal) openingPanel.scrollIntoView({ block: 'start' });
+      else viewerContent.scrollTop = 0;
     });
     search.addEventListener('input', renderMaps);
     setLanguage(language);
