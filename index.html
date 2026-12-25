@@ -609,6 +609,21 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
   .viewer-navigation { padding-block: 5px; }
   .viewer-map { padding: 5px; }
 }
+
+.atlas-nav{display:inline-flex;align-items:center;padding:3px;gap:3px;background:#07141f;border:1px solid #d5b57755;border-radius:11px}
+.atlas-nav a{padding:7px 13px;border-radius:7px;color:#f1dfba;text-decoration:none;font-size:13px;font-weight:700;white-space:nowrap;line-height:20px}
+.atlas-nav [aria-current]{background:#e5c181;color:#112131}
+.atlas-nav a:not([aria-current]):hover{background:#203849}
+@media(max-width:680px){
+  .site-header{padding:0 12px;gap:5px}
+  .site-header .brand{gap:9px}
+  .site-header .brand-name{display:none}
+  .site-header .brand-mark{width:24px;height:24px;font-size:16px}
+  .atlas-nav a{font-size:12px;padding:7px 8px}
+  .header-tools{gap:5px}
+  .site-header .language-switch button{min-width:30px}
+}
+@media(max-width:360px){.site-header .brand{display:none}.header-tools{width:100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -618,7 +633,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <span class="brand-name">TERRITORIES <strong>ATLAS</strong></span>
 </a>
 <div class="header-tools">
-<span class="header-caption" data-i18n="headerCaption">Battlefields / Routes / Strategies</span>
+<nav class="atlas-nav" aria-label="Atlas">
+<a href="./" aria-current="page" data-i18n="classicMode">Classic</a>
+<a href="general/" data-i18n="generalMode">⚡ General ×3</a>
+</nav>
 <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-language="en" lang="en" aria-pressed="true">EN</button><button type="button" data-language="ru" lang="ru" aria-pressed="false">RU</button></div>
 </div>
 </header>
@@ -705,6 +723,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     const openingSummary = document.querySelector('#opening-summary');
     const stepList = document.querySelector('#opening-steps');
     const translations = {
+      classicMode: ['Classic','Классика'], generalMode: ['⚡ General ×3','⚡ Генерал ×3'],
       home: ['Territories Atlas — home', 'Territories Atlas — главная'],
       language: ['Language', 'Язык'],
       headerCaption: ['Battlefields / Routes / Strategies', 'Карты / Маршруты / Стратегии'],
@@ -960,6 +979,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function showCatalog(mode) {
       activeMode = mode;
+      document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash=mode);
       document.body.dataset.mode = mode;
       landing.hidden = true;
       catalog.hidden = false;
@@ -971,6 +991,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function showLanding() {
       activeMode = null;
+      document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash='');
+      if(['#1v1','#2v2'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
       delete document.body.dataset.mode;
       catalog.hidden = true;
       landing.hidden = false;
@@ -1043,6 +1065,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     });
     search.addEventListener('input', renderMaps);
     setLanguage(language);
+    if(['#1v1','#2v2'].includes(location.hash)) showCatalog(location.hash.slice(1));
   </script>
 </body>
 </html>
