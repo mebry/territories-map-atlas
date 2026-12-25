@@ -683,6 +683,39 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 #cast-info:not(:empty)+.quarter-key{display:none}
 .quarter-key{text-align:center;color:#e8bcff;font-size:12px;padding:0 6px 6px}
 @media(max-width:480px){.skill-line strong{width:100%;text-align:center}.skill-line button.quarter{padding-inline:4px}}
+@media(min-width:601px){
+  .viewer[open]{height:98dvh;max-height:98dvh;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr) auto}
+  .viewer-head,.viewer-content{grid-column:1/-1;min-width:0}
+  .viewer-head{gap:8px;padding:7px 12px}
+  .viewer-head h2{margin:0;font-size:21px}
+  .viewer-controls{gap:7px;flex-shrink:0}
+  .viewer-controls .back-button,.plan-bar select{padding:6px 9px;font-size:13px}
+  .plan-bar{padding:5px 8px;gap:4px 12px}
+  .viewer-navigation,.viewer-foot{grid-row:3;padding:5px 10px}
+  .viewer-navigation{grid-column:1;justify-content:flex-start;gap:6px}
+  .viewer-nav-button{min-height:32px;padding:2px 8px}
+  .viewer-nav-status{min-width:0;font-size:12px}
+  .viewer-nav-status strong{display:inline;margin-right:6px}
+  .viewer-foot{grid-column:2;max-width:60vw;font-size:11px;gap:10px}
+  .skill-rows{gap:4px 16px;padding-bottom:6px}
+  .skill-line{gap:4px;font-size:12px}
+  .skill-line button{padding:6px 5px;gap:3px;font-size:12px}
+  .viewer-map{padding:5px}
+}
+@media(min-width:601px) and (max-width:800px){
+  .skill-line strong{width:100%;text-align:center}
+  .skill-line{max-width:48%}
+  .viewer-foot{line-height:1.2}
+}
+.viewer-art-frame{cursor:zoom-in}
+.viewer-art-frame:focus-visible{outline:2px solid #ffdc76}
+.viewer.enlarged[open]{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0;grid-template:100% / 100%}
+.enlarged .viewer-head,.enlarged .viewer-navigation,.enlarged .viewer-foot,.enlarged .opening-panel,.enlarged .plan-bar,.enlarged .viewer-map+div{display:none}
+.enlarged .atlas-board{grid-template-rows:100%;min-height:0}
+.enlarged .viewer-art-frame{cursor:zoom-out;padding:0;border:0}
+.enlarged .viewer-map{padding:2px}
+#restore-map{display:none}
+.enlarged #restore-map{display:block;position:absolute;right:6px;top:6px;z-index:2;background:#091828ee;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -739,6 +772,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </main>
 <footer class="site-footer" data-i18n="footer">TERRITORIES ATLAS   ·   Unofficial fan project</footer>
 <dialog aria-labelledby="view-title" class="viewer" id="viewer">
+<button id="restore-map" type="button" class="back-button" data-i18n="restoreMap">↙ Back</button>
 <div class="viewer-head">
 <div><div class="map-meta" id="view-side"></div><h2 id="view-title"></h2></div>
 <div class="viewer-controls">
@@ -800,6 +834,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       heroFirst: ['First plant.', 'Первая станция.'], heroSecond: ['Three casts.', 'Три активации.'],
       heroDescription: ['Choose when to cast. Compare early, late and mixed openings. Tap a cast time to find the general.', 'Выбери, когда жать активку. Сравни старты до и после ПП. Нажми на время, чтобы найти генерала.'],
       fullReport: ['Compare all openings ↗','Сравнить все старты ↗'],
+      restoreMap: ['↙ Back','↙ Назад'],
+      enlargeMap: ['Enlarge map','Увеличить карту'],
       planChoice: ['First cast timing','Когда нажать первую активку'],
       compare: ['Compare ↗','Сравнить ↗'],
       oldPlan: ['Previous layout','Прежняя схема'],
@@ -1338,6 +1374,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function setLanguage(next) {
       language = next;
+      viewerArtFrame.title=t('enlargeMap');
+      viewerArtFrame.setAttribute('aria-label',t('enlargeMap'));
       document.querySelector('.hero-report').href='compare.html?lang='+language;
       document.documentElement.lang = language;
       try { localStorage.setItem('atlas-language', language); } catch {}
@@ -1369,7 +1407,30 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     document.querySelector('#brand').addEventListener('click', x => { x.preventDefault(); showLanding(); });
     document.querySelector('#viewer-prev').addEventListener('click', () => navigateViewer(-1));
     document.querySelector('#viewer-next').addEventListener('click', () => navigateViewer(1));
+    viewerArtFrame.tabIndex=0;
+    viewerArtFrame.setAttribute('role','button');
+    function zoomMap(on){
+      viewer.classList.toggle('enlarged',on);
+      viewerArtFrame.title=t(on?'restoreMap':'enlargeMap');
+      viewerArtFrame.setAttribute('aria-label',viewerArtFrame.title);
+      viewerArtFrame.focus({preventScroll:true});
+      viewerContent.scrollTop=0;
+      requestAnimationFrame(focusPosition);
+    }
+    viewerArtFrame.onclick=()=>zoomMap(!viewer.classList.contains('enlarged'));
+    viewerArtFrame.onkeydown=e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();viewerArtFrame.click()}
+    };
+    document.getElementById('restore-map').onclick=()=>zoomMap(false);
+    viewer.addEventListener('cancel',e=>{
+      if(viewer.classList.contains('enlarged')){e.preventDefault();zoomMap(false)}
+    });
     viewer.addEventListener('keydown', event => {
+      if(event.key==='Escape'&&viewer.classList.contains('enlarged')){
+        event.preventDefault();
+        zoomMap(false);
+        return;
+      }
       if (event.target===selector || event.defaultPrevented || viewerNavigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       navigateViewer(event.key === 'ArrowLeft' ? -1 : 1);
@@ -1378,6 +1439,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     viewer.addEventListener('click', x => { if (x.target === viewer) viewer.close(); });
     viewer.addEventListener('close', () => {
       if (viewer.open) return;
+      if(viewer.classList.contains('enlarged'))zoomMap(false);
       if (refreshCatalogOnClose) {
         renderMaps();
         const { mapFile, mapPreview } = openSelection.opener.dataset;
