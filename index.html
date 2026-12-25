@@ -634,8 +634,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </a>
 <div class="header-tools">
 <nav class="atlas-nav" aria-label="Atlas">
-<a href="./" aria-current="page" data-i18n="classicMode">Classic</a>
-<a href="general/" data-i18n="generalMode">⚡ General ×3</a>
+<a href="index.html" aria-current="page" data-i18n="classicMode">Classic</a>
+<a href="general/index.html" data-i18n="generalMode">⚡ General ×3</a>
 </nav>
 <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-language="en" lang="en" aria-pressed="true">EN</button><button type="button" data-language="ru" lang="ru" aria-pressed="false">RU</button></div>
 </div>
@@ -992,7 +992,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     function showLanding() {
       activeMode = null;
       document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash='');
-      if(['#1v1','#2v2'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+      if(['#1v1','#2v2'].includes(location.hash)) history.replaceState(null,'',location.href.split('#')[0]);
       delete document.body.dataset.mode;
       catalog.hidden = true;
       landing.hidden = false;
