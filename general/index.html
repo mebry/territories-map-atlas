@@ -697,7 +697,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="eyebrow" data-i18n="fieldGuide">An explorer's field guide</div>
 <h1 class="hero-title" id="hero-title"><span data-i18n="heroFirst">First plant.</span><br/><em data-i18n="heroSecond">Three casts.</em></h1>
 <p class="hero-description" data-i18n="heroDescription">Build up to your first plant. Select a cast time to locate the general.</p>
-<a href="compare.html" class="report-link hero-report" data-i18n="fullReport">Compare openings (RU)</a>
+<a href="compare.html" class="report-link hero-report" data-i18n="fullReport">Compare openings</a>
 <p class="section-caption" data-i18n="choose">Choose your battlefield</p>
 <nav aria-label="Select a game mode" data-i18n-aria="modeSelect" class="mode-grid">
 <button aria-label="Explore 1 versus 1 maps" data-i18n-aria="soloSelect" class="mode-card" data-mode="1v1" type="button">
@@ -721,7 +721,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <button class="back-button" id="backmode" data-i18n="allModes" type="button">←  All game modes</button>
 </div>
 <div class="catalog-controls">
-<a href="compare.html" class="report-link" id="catalog-report" data-i18n="fullReport">Compare openings (RU)</a>
+<a href="compare.html" class="report-link" id="catalog-report" data-i18n="fullReport">Compare openings</a>
 <input aria-label="Search maps" data-i18n-aria="search" autocomplete="off" class="search" id="search" placeholder="Search a battlefield..." type="search"/>
 </div>
 <div class="map-grid" id="maps"></div>
@@ -741,7 +741,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-content" id="viewer-content">
 <div class="atlas-board">
-<div class="plan-bar"><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare (RU)</a></div>
+<div class="plan-bar"><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare</a></div>
 <div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><svg id="cast-layer" aria-hidden="true"></svg><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
 <div><div id="cast-info" aria-live="polite"></div><div class="skill-rows" id="skill-rows"></div></div>
 </div>
@@ -790,9 +790,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       fieldGuide: ["Production general · ×3", 'Генерал производства · ×3'],
       heroFirst: ['First plant.', 'Первая станция.'], heroSecond: ['Three casts.', 'Три активации.'],
       heroDescription: ['Choose when to cast. Compare early, late and mixed openings. Tap a cast time to find the general.', 'Выбери, когда жать активку. Сравни старты до и после ПП. Нажми на время, чтобы найти генерала.'],
-      fullReport: ['Compare all openings (RU) ↗','Сравнить все старты ↗'],
+      fullReport: ['Compare all openings ↗','Сравнить все старты ↗'],
       planChoice: ['First cast timing','Когда нажать первую активку'],
-      compare: ['Compare (RU) ↗','Сравнить ↗'],
+      compare: ['Compare ↗','Сравнить ↗'],
       oldPlan: ['Previous layout','Прежняя схема'],
       earlyPlan: ['Before plant','До ПП'], latePlan: ['After plant','После ПП'],
       choose: ['Choose your battlefield', 'Выбери поле боя'], modeSelect: ['Select a game mode', 'Выбрать режим игры'],
@@ -958,7 +958,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         const risks=Object.keys(p.players).filter(c=>p.players[c].solo2);
         if(risks.length)stat.append(el('em','',' · '+risks.map(playerName).join(' + ')+' ≥40 HP'));
       }
-      document.getElementById('map-report').href='compare.html?'+new URLSearchParams({mode:openSelection.mode,map:openSelection.name,side:planKey(),plan:p.seq||list[0].seq});
+      document.getElementById('map-report').href='compare.html?'+new URLSearchParams({lang:language,mode:openSelection.mode,map:openSelection.name,side:planKey(),plan:p.seq||list[0].seq});
     }
     selector.onchange=()=>{openSelection.strategy=Number(selector.value);displayViewerOption()};
     function playerName(cap) {
@@ -1261,7 +1261,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function showCatalog(mode) {
       activeMode = mode;
-      document.getElementById('catalog-report').href='compare.html?mode='+mode;
+      document.getElementById('catalog-report').href='compare.html?lang='+language+'&mode='+mode;
       document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash=mode);
       document.body.dataset.mode = mode;
       landing.hidden = true;
@@ -1291,6 +1291,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function setLanguage(next) {
       language = next;
+      document.querySelector('.hero-report').href='compare.html?lang='+language;
       document.documentElement.lang = language;
       try { localStorage.setItem('atlas-language', language); } catch {}
       document.querySelectorAll('[data-i18n]').forEach(element => {
