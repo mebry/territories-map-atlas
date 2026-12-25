@@ -742,7 +742,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
-<script src="opening-guides.js?v=20261225-travel"></script>
+<script src="opening-guides.js?v=20261225-paired"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -837,7 +837,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     };
 
     function mapImage(file) {
-      return file + '?v=20261225-travel';
+      return file + '?v=20261225-paired';
     }
 
     function getOptions(name) {
@@ -975,6 +975,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       const plan=currentPlan();
       openingSummary.textContent=t('assumptions');
       const box=document.querySelector('.opening-note'),ru=language==='ru';
+      if(openSelection.mode==='2v2'&&openSelection.name==='Archipelago')
+        openingSummary.prepend(ru?'Обоим игрокам — 65 бойцов на первую точку, генерал в центр своего острова. Дождитесь двух работающих бараков. Активки в центре на 0:30, 2:30 и 4:30. Во время первой не отправляйте войска из бараков. ':'Both players send 65 troops to the first camp and the general to the center of their own island. Wait for both barracks to start producing. Cast in the center at 0:30, 2:30 and 4:30. Avoid dispatching from barracks during the first boost. ');
       if(openSelection.mode==='2v2'&&openSelection.name==='Oasis')
         openingSummary.textContent+=ru?' Позиции нейтральных станций 22 и 44 на Oasis пока не подтверждены.':' Neutral plant positions 22 and 44 on Oasis are estimates.';
       if(openSelection.mode==='2v2'&&openSelection.name==='Violet Highway')
