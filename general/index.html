@@ -660,6 +660,21 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
  .guide-heading{position:sticky;top:0;padding:7px 0;background:#10212e;z-index:1}
  .viewer-foot a{flex-shrink:0}
  @media(max-width:440px){.viewer-head{padding:10px 12px}.viewer-controls{width:100%;justify-content:space-between}.viewer-controls .back-button{padding:7px 6px}.viewer-foot{padding-inline:13px}.viewer-head h2{font-size:23px}.viewer-map{padding:4px}}
+ .report-link{color:#ffdc91;font-weight:700;font-size:14px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+ .report-link:hover{color:#fff}.hero-report{display:inline-block;margin-top:8px}
+ .catalog-controls .report-link{margin-right:auto;align-self:center}
+ .atlas-board{grid-template-rows:auto minmax(0,1fr) auto;min-height:400px}
+ .plan-bar{display:flex;align-items:center;justify-content:center;gap:8px 18px;flex-wrap:wrap;padding:9px 12px;background:#102231;border-bottom:1px solid var(--line);font-size:13px}
+ .plan-bar select{background:#0b1925;color:#ffdc91;font:inherit;font-weight:700;border-radius:7px;border:1px solid #9a8865;padding:7px 10px;max-width:100%;min-width:0}
+ .plan-bar .report-link{font-size:13px}
+ #plan-stat{color:#b4c9d6;font-variant-numeric:tabular-nums}
+ #plan-stat b{color:#fff}#plan-stat em{font-style:normal;color:#ffca71;font-weight:bold}
+ @media(max-width:680px){
+   .plan-bar{gap:5px 10px;padding:6px 5px}
+   .plan-bar select{font-size:12px;max-width:100%}
+   .plan-bar .report-link,#plan-stat{font-size:11px}
+   .catalog-controls .report-link{align-self:flex-start}
+ }
  </style>
 </head>
 <body>
@@ -682,6 +697,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="eyebrow" data-i18n="fieldGuide">An explorer's field guide</div>
 <h1 class="hero-title" id="hero-title"><span data-i18n="heroFirst">First plant.</span><br/><em data-i18n="heroSecond">Three casts.</em></h1>
 <p class="hero-description" data-i18n="heroDescription">Build up to your first plant. Select a cast time to locate the general.</p>
+<a href="compare.html" class="report-link hero-report" data-i18n="fullReport">Compare openings (RU)</a>
 <p class="section-caption" data-i18n="choose">Choose your battlefield</p>
 <nav aria-label="Select a game mode" data-i18n-aria="modeSelect" class="mode-grid">
 <button aria-label="Explore 1 versus 1 maps" data-i18n-aria="soloSelect" class="mode-card" data-mode="1v1" type="button">
@@ -705,6 +721,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <button class="back-button" id="backmode" data-i18n="allModes" type="button">←  All game modes</button>
 </div>
 <div class="catalog-controls">
+<a href="compare.html" class="report-link" id="catalog-report" data-i18n="fullReport">Compare openings (RU)</a>
 <input aria-label="Search maps" data-i18n-aria="search" autocomplete="off" class="search" id="search" placeholder="Search a battlefield..." type="search"/>
 </div>
 <div class="map-grid" id="maps"></div>
@@ -724,6 +741,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-content" id="viewer-content">
 <div class="atlas-board">
+<div class="plan-bar"><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare (RU)</a></div>
 <div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><svg id="cast-layer" aria-hidden="true"></svg><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
 <div><div id="cast-info" aria-live="polite"></div><div class="skill-rows" id="skill-rows"></div></div>
 </div>
@@ -743,6 +761,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
+<script src="strategies.js?v=1"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -770,7 +789,12 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       headerCaption: ['Battlefields / Routes / Strategies', 'Карты / Маршруты / Стратегии'],
       fieldGuide: ["Production general · ×3", 'Генерал производства · ×3'],
       heroFirst: ['First plant.', 'Первая станция.'], heroSecond: ['Three casts.', 'Три активации.'],
-      heroDescription: ['Numbers show your opening builds. Select a cast time to locate the general.', 'Нумерация до первой станции. Нажми на время активки, чтобы найти генерала.'],
+      heroDescription: ['Choose when to cast. Compare early, late and mixed openings. Tap a cast time to find the general.', 'Выбери, когда жать активку. Сравни старты до и после ПП. Нажми на время, чтобы найти генерала.'],
+      fullReport: ['Compare all openings (RU) ↗','Сравнить все старты ↗'],
+      planChoice: ['First cast timing','Когда нажать первую активку'],
+      compare: ['Compare (RU) ↗','Сравнить ↗'],
+      oldPlan: ['Previous layout','Прежняя схема'],
+      earlyPlan: ['Before plant','До ПП'], latePlan: ['After plant','После ПП'],
       choose: ['Choose your battlefield', 'Выбери поле боя'], modeSelect: ['Select a game mode', 'Выбрать режим игры'],
       soloSelect: ['Explore 1 versus 1 maps', 'Открыть карты один на один'], teamSelect: ['Explore 2 versus 2 maps', 'Открыть карты два на два'],
       soloKicker: ['01 / Solo battles', '01 / Дуэли'], teamKicker: ['02 / Team battles', '02 / Командные бои'],
@@ -782,11 +806,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       soloCollection: ['General ×3 · Solo', 'Генерал ×3 · Дуэли'], teamCollection: ['General ×3 · Teams', 'Генерал ×3 · Команды'],
       soloTitle: ['1 vs 1 battlefields', 'Карты 1 на 1'], teamTitle: ['2 vs 2 battlefields', 'Карты 2 на 2'],
       layout: ['Map layout', 'Схема карты'], preview: ['Map preview', 'Предпросмотр карты'],
-      left: ['Left Leader', 'Левый лидер'], right: ['Right Leader', 'Правый лидер'],
-      leftSide: ['Left side', 'Левая сторона'], rightSide: ['Right side', 'Правая сторона'],
-      topSide: ['Top side', 'Верхняя сторона'], bottomSide: ['Bottom side', 'Нижняя сторона'],
-      topLeft: ['Top left', 'Сверху слева'], topRight: ['Top right', 'Сверху справа'],
-      bottomLeft: ['Bottom left', 'Снизу слева'], bottomRight: ['Bottom right', 'Снизу справа'],
+      left: ['Left', 'Лево'], right: ['Right', 'Право'],
+      leftSide: ['Left', 'Лево'], rightSide: ['Right', 'Право'],
+      topSide: ['Top', 'Верх'], bottomSide: ['Bottom', 'Низ'],
+      topLeft: ['Top left', 'Верх слева'], topRight: ['Top right', 'Верх справа'],
+      bottomLeft: ['Bottom left', 'Низ слева'], bottomRight: ['Bottom right', 'Низ справа'],
       viewMap: ['View map', 'Открыть карту'],
       previousLayout: ['Previous layout', 'Предыдущий вариант'], nextLayout: ['Next layout', 'Следующий вариант'],
       Blue: ['Blue', 'Синий'], Green: ['Green', 'Зелёный'], Yellow: ['Yellow', 'Жёлтый'],
@@ -842,20 +866,21 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function getOptions(name) {
       if (activeMode === '1v1') {
-        return ['left', 'right'].map(side => ({ side, file: mapImage(openingGuides[name][side].file) }));
+        return ['left', 'right'].map(side => ({ side, file: mapImage(timingPlans[name][side][0].file) }));
       }
-      const options = Object.entries(openingGuides[name]).filter(([label])=>label.includes(' + ')).map(([label,v])=>({label,file:v.file}));
+      const options = Object.entries(openingGuides[name]).filter(([label])=>label.includes(' + ')).map(([label])=>({label,file:timingPlans[name][label][0].file}));
       const sides = mapSideLabels[name] ?? teamSideLabels;
+      const positions=['leftSide','rightSide','topSide','bottomSide','topLeft','topRight','bottomLeft','bottomRight'];
       return options.map(option => ({
         ...option,
         file: mapImage(option.file),
-        sideLabel: options.length === 1 ? 'viewMap' : sides[option.label],
-      }));
+        sideLabel: sides[option.label],
+      })).sort((a,b)=>positions.indexOf(a.sideLabel)-positions.indexOf(b.sideLabel));
     }
 
     function optionName(option) {
       const key = option.side || option.sideLabel;
-      return option.side ? t(key) : option.label.split(' + ').map(color => t(color)).join(' + ');
+      return t(key);
     }
 
     const skillRows = document.querySelector('#skill-rows');
@@ -901,11 +926,41 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       }
     }
     const gameTime = sec => Math.floor(Math.round(sec)/60) + ':' + String(Math.round(sec)%60).padStart(2,'0');
+    const selector=document.getElementById('plan-select');
+    function planKey(){
+      const item=openSelection.options[openSelection.index];
+      return item.side||item.label;
+    }
+    function choices(){return timingPlans[openSelection.name][planKey()]}
     function currentPlan() {
       const { name, options, index } = openSelection;
       const item = options[index];
-      return openingGuides[name][item.side || item.label];
+      const original=openingGuides[name][item.side || item.label];
+      const plan=choices()[openSelection.strategy??0];
+      return plan?{...original,...plan}:original;
     }
+    function strategyLabels(){
+      const list=choices(),ru=language==='ru',p=currentPlan(),team=openSelection.mode==='2v2';
+      selector.replaceChildren();
+      for(const [i,v] of list.entries()){
+        const title=Object.keys(v.players).map((cap,k)=>{
+          const when=t(v.seq[k]==='E'?'earlyPlan':'latePlan');
+          return team?playerName(cap)+' '+when.toLowerCase():when;
+        }).join(' / ');
+        selector.add(new Option((i===0?'★ ':'')+title,i));
+      }
+      selector.add(new Option(t('oldPlan'),list.length));
+      selector.value=String(openSelection.strategy);
+      const stat=document.getElementById('plan-stat');
+      stat.replaceChildren();
+      if(p.seq){
+        stat.append(ru?(team?'Пара · Ø ':'Ø '):(team?'Team · Avg ':'Avg '),el('b','',Math.round(p.score).toLocaleString(ru?'ru-RU':'en-US')));
+        const risks=Object.keys(p.players).filter(c=>p.players[c].solo2);
+        if(risks.length)stat.append(el('em','',' · '+risks.map(playerName).join(' + ')+' ≥40 HP'));
+      }
+      document.getElementById('map-report').href='compare.html?'+new URLSearchParams({mode:openSelection.mode,map:openSelection.name,side:planKey(),plan:p.seq||list[0].seq});
+    }
+    selector.onchange=()=>{openSelection.strategy=Number(selector.value);displayViewerOption()};
     function playerName(cap) {
       const color = currentPlan().colors[cap];
       if (!color) return t('general');
@@ -975,7 +1030,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       const plan=currentPlan();
       openingSummary.textContent=t('assumptions');
       const box=document.querySelector('.opening-note'),ru=language==='ru';
-      if(openSelection.mode==='2v2'&&openSelection.name==='Archipelago')
+      if(plan.seq){
+        openingSummary.prepend(ru?'★ — лучший найденный вариант по среднему накопленному выпуску к 3:00, 4:00, 5:00 и 6:00. В 2×2 показан результат пары. «После ПП» — с момента готовности своей первой станции. ':'★ marks the highest average cumulative production at 3:00, 4:00, 5:00 and 6:00. In 2v2 the score is the team total. Late casts start once your first plant is complete. ');
+        if(Object.values(plan.players).some(p=>p.solo2)) openingSummary.prepend(ru?'Для второго одиночного захвата нужно не менее 40 HP у генерала. ':'A second solo capture requires at least 40 HP. ');
+      }
+      if(!plan.seq&&openSelection.mode==='2v2'&&openSelection.name==='Archipelago')
         openingSummary.prepend(ru?'Обоим игрокам — 65 бойцов на первую точку, генерал в центр своего острова. Дождитесь двух работающих бараков. Активки в центре на 0:30, 2:30 и 4:30. Во время первой не отправляйте войска из бараков. ':'Both players send 65 troops to the first camp and the general to the center of their own island. Wait for both barracks to start producing. Cast in the center at 0:30, 2:30 and 4:30. Avoid dispatching from barracks during the first boost. ');
       if(openSelection.mode==='2v2'&&openSelection.name==='Oasis')
         openingSummary.textContent+=ru?' Позиции нейтральных станций 22 и 44 на Oasis пока не подтверждены.':' Neutral plant positions 22 and 44 on Oasis are estimates.';
@@ -1080,6 +1139,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
       const { name, options, index, mode } = openSelection;
       const label = optionName(options[index]);
+      strategyLabels();
       document.querySelector('#view-side').textContent = `${mode} · ${label}`;
       viewerOptionLabel.textContent = label;
       viewerCounter.textContent = `${index + 1} / ${options.length}`;
@@ -1099,14 +1159,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       viewerImage.hidden = false;
       viewerArtFrame.hidden = false;
       viewerError.style.display = 'none';
-      viewerImage.src = option.file;
-      document.querySelector('#open').href = option.file;
+      viewerImage.src = mapImage(currentPlan().file);
+      document.querySelector('#open').href = viewerImage.src;
       updateViewerLabels();
       viewerContent.scrollTop = 0;
     }
 
     function openViewer(name, options, index, opener) {
-      openSelection = { name, options, index, opener, mode: activeMode };
+      openSelection = { name, options, index, opener, mode: activeMode, strategy:0 };
       document.querySelector('#view-title').textContent = name;
       guideToggle.hidden = false;
       setOpeningVisible(false);
@@ -1118,6 +1178,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       if (!viewer.open || openSelection.options.length <= 1) return;
       const count = openSelection.options.length;
       openSelection.index = (openSelection.index + step + count) % count;
+      openSelection.strategy=0;
       displayViewerOption();
     }
 
@@ -1178,6 +1239,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         button.className = 'team-choice';
         button.dataset.mapFile = x.file;
         button.textContent = optionName(x);
+        if(x.label)button.title=x.label.split(' + ').map(color=>t(color)).join(' + ');
         button.addEventListener('click', () => openViewer(name, options, index, button));
         actions.append(button);
       });
@@ -1199,6 +1261,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function showCatalog(mode) {
       activeMode = mode;
+      document.getElementById('catalog-report').href='compare.html?mode='+mode;
       document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash=mode);
       document.body.dataset.mode = mode;
       landing.hidden = true;
@@ -1259,7 +1322,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     document.querySelector('#viewer-prev').addEventListener('click', () => navigateViewer(-1));
     document.querySelector('#viewer-next').addEventListener('click', () => navigateViewer(1));
     viewer.addEventListener('keydown', event => {
-      if (event.defaultPrevented || viewerNavigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      if (event.target===selector || event.defaultPrevented || viewerNavigation.hidden || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
       event.preventDefault();
       navigateViewer(event.key === 'ArrowLeft' ? -1 : 1);
     });
@@ -1286,6 +1349,21 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     search.addEventListener('input', renderMaps);
     setLanguage(language);
     if(['#1v1','#2v2'].includes(location.hash)) showCatalog(location.hash.slice(1));
+    const request=new URLSearchParams(location.search);
+    if(activeMode&&request.has('map')){
+      const name=request.get('map'),side=request.get('side');
+      if(Object.hasOwn(timingPlans,name)){
+        const options=getOptions(name),index=options.findIndex(o=>(o.side||o.label)===side);
+        if(index!==-1){
+          const button=Array.from(mapGrid.querySelectorAll('.team-choice')).find(b=>b.dataset.mapFile===options[index].file);
+          const strategy=timingPlans[name][side].findIndex(x=>x.seq===request.get('plan'));
+          if(button){
+            openViewer(name,options,index,button);
+            if(strategy>0){selector.value=String(strategy);selector.onchange()}
+          }
+        }
+      }
+    }
   </script>
 </body>
 </html>

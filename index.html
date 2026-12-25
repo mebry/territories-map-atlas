@@ -741,11 +741,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       soloCollection: ['Solo battle collection', 'Карты для дуэлей'], teamCollection: ['Team battle collection', 'Карты для командной игры'],
       soloTitle: ['1 vs 1 battlefields', 'Карты 1 на 1'], teamTitle: ['2 vs 2 battlefields', 'Карты 2 на 2'],
       layout: ['Map layout', 'Схема карты'], preview: ['Map preview', 'Предпросмотр карты'],
-      left: ['Left Leader', 'Левый лидер'], right: ['Right Leader', 'Правый лидер'],
-      leftSide: ['Left side', 'Левая сторона'], rightSide: ['Right side', 'Правая сторона'],
-      topSide: ['Top side', 'Верхняя сторона'], bottomSide: ['Bottom side', 'Нижняя сторона'],
-      topLeft: ['Top left', 'Сверху слева'], topRight: ['Top right', 'Сверху справа'],
-      bottomLeft: ['Bottom left', 'Снизу слева'], bottomRight: ['Bottom right', 'Снизу справа'],
+      left: ['Left', 'Лево'], right: ['Right', 'Право'],
+      leftSide: ['Left', 'Лево'], rightSide: ['Right', 'Право'],
+      topSide: ['Top', 'Верх'], bottomSide: ['Bottom', 'Низ'],
+      topLeft: ['Top left', 'Верх слева'], topRight: ['Top right', 'Верх справа'],
+      bottomLeft: ['Bottom left', 'Низ слева'], bottomRight: ['Bottom right', 'Низ справа'],
       viewMap: ['View map', 'Открыть карту'],
       previousLayout: ['Previous layout', 'Предыдущий вариант'], nextLayout: ['Next layout', 'Следующий вариант'],
       Blue: ['Blue', 'Синий'], Green: ['Green', 'Зелёный'], Yellow: ['Yellow', 'Жёлтый'],
@@ -800,16 +800,17 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       }
       const options = maps2[name] || [];
       const sides = mapSideLabels[name] ?? teamSideLabels;
+      const positions=['leftSide','rightSide','topSide','bottomSide','topLeft','topRight','bottomLeft','bottomRight'];
       return options.map(option => ({
         ...option,
         file: mapImage(option.file),
-        sideLabel: options.length === 1 ? 'viewMap' : sides[option.label],
-      }));
+        sideLabel: sides[option.label],
+      })).sort((a,b)=>positions.indexOf(a.sideLabel)-positions.indexOf(b.sideLabel));
     }
 
     function optionName(option) {
       const key = option.side || option.sideLabel;
-      return key ? t(key) : option.label.split(' + ').map(color => t(color)).join(' + ');
+      return t(key);
     }
 
     function timeLabel(seconds) {
@@ -958,6 +959,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         button.className = 'team-choice';
         button.dataset.mapFile = x.file;
         button.textContent = optionName(x);
+        if(x.label)button.title=x.label.split(' + ').map(color=>t(color)).join(' + ');
         button.addEventListener('click', () => openViewer(name, options, index, button));
         actions.append(button);
       });
