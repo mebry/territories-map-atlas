@@ -675,7 +675,15 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
    .plan-bar .report-link,#plan-stat{font-size:11px}
    .catalog-controls .report-link{align-self:flex-start}
  }
- </style>
+
+.skill-line{flex-wrap:wrap;justify-content:center}
+.skill-line button.quarter{color:#f3c6ff;border-color:#cf7bff;background:#361d50}
+.skill-line button.quarter:is(:hover,[aria-pressed=true]){background:#713699;border-color:#fff}
+#cast-info.late strong{color:#ecb3ff}
+#cast-info:not(:empty)+.quarter-key{display:none}
+.quarter-key{text-align:center;color:#e8bcff;font-size:12px;padding:0 6px 6px}
+@media(max-width:480px){.skill-line strong{width:100%;text-align:center}.skill-line button.quarter{padding-inline:4px}}
+</style>
 </head>
 <body>
 <header class="site-header">
@@ -743,7 +751,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="atlas-board">
 <div class="plan-bar"><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare</a></div>
 <div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><svg id="cast-layer" aria-hidden="true"></svg><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
-<div><div id="cast-info" aria-live="polite"></div><div class="skill-rows" id="skill-rows"></div></div>
+<div><div id="cast-info" aria-live="polite"></div><div class="quarter-key" id="quarter-key"></div><div class="skill-rows" id="skill-rows"></div></div>
 </div>
 <section class="opening-panel" id="opening-panel" aria-labelledby="opening-title" hidden>
 <h3 id="opening-title" data-i18n="openingSteps">Opening steps</h3>
@@ -762,6 +770,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
 <script src="strategies.js?v=1"></script>
+<script src="quarter.js?v=1"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -892,17 +901,27 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       info.replaceChildren();
       layer.replaceChildren();
       castDetail=button?.detail;
+      info.classList.toggle('late',!!castDetail?.zone);
       if(!button)return;
       const ru=language==='ru', d=castDetail;
       info.append(el('strong','',button.caption+' · +'+button.bonus.toLocaleString(ru?'ru-RU':'en-US')+(ru?' бойцов':' troops')));
       if(!d)return;
+      if(d.zone){
+        const stay=d.last===d.node;
+        info.append(el('br',''),el('span','troop',(ru?'Бараки ':'Barracks ')+d.barracks.length),
+          ' · ',el('span','power',(ru?'ПП ':'Plants ')+d.plants.length),' · ',
+          stay?(ru?'Остаться на ⚡3':'Stay at ⚡3'):(ru?'Перейти с ':'Move from ')+d.last+' → '+d.node,
+          el('br',''),(ru?'Свои площадки ':'Your sites ')+(d.zone.length-1)+' / '+d.sites+
+          (ru?' · Бонус за 15 с при полной застройке зоны без пауз':' · 15s bonus with the zone fully built and no pauses'));
+        return;
+      }
       info.append(el('br',''),el('span','troop',(ru?'Бараки ':'Barracks ')+d.barracks.length),
         ' · ',el('span','power',(ru?'ПП ':'Plants ')+d.plants.length),' · ',
         d.route.length>1 ? (ru?'Переход ':'Travel ')+gameTime(d.depart)+' → '+gameTime(d.arrival) : (ru?'На месте':'Stay here'));
     }
     function drawCast(left,top,width,height,size){
       layer.replaceChildren();
-      if(!castDetail)return;
+      if(!openSelection)return;
       Object.assign(layer.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
       const coords=currentPlan().coords;
       const xy=n=>[coords[n][0]*width/100,coords[n][1]*height/100];
@@ -911,7 +930,22 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
         layer.append(item);
       }
-      if(castDetail.route.length>1){
+      if(castDetail?.zone){
+        for(const n of castDetail.zone){
+          const [cx,cy]=xy(n);
+          shape('circle',{cx,cy,r:size*.43,fill:'#b252ff','fill-opacity':.25,stroke:'#f4ccff','stroke-width':1.4,'stroke-dasharray':'3 2'});
+        }
+      }
+      if(!focusNode||castDetail?.zone){
+        const late=quarterPlans[currentPlan().file];
+        for(const d of castDetail?.zone?[castDetail]:Object.values(late)){
+          const [cx,cy]=xy(d.node),r=size*.54;
+          for(const [stroke,w] of [['#210c36',7],['#db79ff',4],['#fbeaff',1]])
+            shape('circle',{cx,cy,r,stroke,'stroke-width':w,fill:'none'});
+        }
+        if(!castDetail)return;
+      }
+      if(castDetail.route?.length>1){
         const points=castDetail.route.map(n=>xy(n).join(',')).join(' ');
         for(const [stroke,w] of [['#061929',5],['#ffdc76',3]])
           shape('polyline',{points,stroke,'stroke-width':w,'stroke-linejoin':'round',fill:'none','stroke-dasharray':'6 3'});
@@ -969,15 +1003,15 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     }
     function focusPosition() {
       marker.hidden=true;
-      if (!focusNode || !openSelection || !viewerImage.naturalWidth || !viewerImage.complete) return;
-      const [x,y]=currentPlan().coords[focusNode];
+      if (!openSelection || !viewerImage.naturalWidth || !viewerImage.complete) return;
+      const [x,y]=currentPlan().coords[focusNode]||[0,0];
       const factor=Math.min(viewerImage.clientWidth/viewerImage.naturalWidth,viewerImage.clientHeight/viewerImage.naturalHeight);
       const width=viewerImage.naturalWidth*factor, height=viewerImage.naturalHeight*factor;
       const size=Math.max(19,(openSelection.mode==='1v1'?52:156)*factor);
       marker.style.width=marker.style.height=size+'px';
       marker.style.left=viewerImage.offsetLeft+viewerImage.clientWidth/2+width*(x/100-.5)+'px';
       marker.style.top=viewerImage.offsetTop+viewerImage.clientHeight/2+height*(y/100-.5)+'px';
-      marker.hidden=false;
+      marker.hidden=!focusNode||!!castDetail?.zone;
       drawCast(viewerImage.offsetLeft+(viewerImage.clientWidth-width)/2,viewerImage.offsetTop+(viewerImage.clientHeight-height)/2,width,height,size);
     }
     viewerImage.addEventListener('load',focusPosition);
@@ -1001,6 +1035,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       focusNode=null;
       marker.hidden=true;
       skillRows.replaceChildren();
+      document.getElementById('quarter-key').textContent=language==='ru'?'◯ Фиолетовый круг — ⚡4+ при контроле ≈¼ карты на игрока. Нажмите ⚡4+, чтобы увидеть зону.':'◯ Purple ring — ⚡4+ with ≈¼ of the map per player. Select ⚡4+ to see the zone.';
+      requestAnimationFrame(focusPosition);
       showCast(null);
       const plan=currentPlan();
       for(const [cap,p] of Object.entries(plan.players)){
@@ -1021,6 +1057,17 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           btn.addEventListener('click',()=>locateNode(cast.node,btn));
           line.append(btn);
         });
+        const d=quarterPlans[plan.file][cap],ru=language==='ru';
+        const late=el('button','quarter','⚡4+');
+        late.type='button';
+        late.append(el('span','','¼'));
+        late.detail=d;late.bonus=d.bonus;
+        late.caption=playerName(cap)+' · ⚡4+ · '+d.node;
+        late.title=late.caption+(ru?' · Своя четверть карты':' · Your quarter of the map');
+        late.setAttribute('aria-label',late.title);
+        late.setAttribute('aria-pressed','false');
+        late.onclick=()=>locateNode(d.node,late);
+        line.append(late);
         skillRows.append(line);
       }
     }
