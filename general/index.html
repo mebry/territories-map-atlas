@@ -611,7 +611,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 }
 .atlas-board { display:grid; height:100%; grid-template-rows:minmax(0,1fr) auto; background:#060f18; }
 .viewer-art-frame {position:relative}
-.site-focus {position:absolute;pointer-events:none;border:3px solid #fff;box-shadow:0 0 0 3px #142434,0 0 0 7px #ffcd44,0 0 18px 9px #0e192dcc;border-radius:100%;transform:translate(-50%,-50%)}
+#cast-layer {position:absolute;pointer-events:none;overflow:visible}
+#cast-info {text-align:center;font-size:13px;line-height:1.55;color:#e3edf6;padding:0 6px 7px;font-variant-numeric:tabular-nums}
+#cast-info:empty{display:none}
+#cast-info strong{color:#ffdc76}
+#cast-info .troop{color:#74ffb2}
+#cast-info .power{color:#63e0ff}
+.step-action{overflow-wrap:anywhere}
+.site-focus {position:absolute;pointer-events:none;border:3px solid #ffcd44;box-shadow:0 0 0 2px #142434,0 0 8px 3px #ffcd4477;border-radius:100%;transform:translate(-50%,-50%)}
 .skill-rows {display:flex;flex-wrap:wrap;justify-content:center;gap:6px 26px;padding:2px 6px 10px}
 .skill-line {display:flex;align-items:center;gap:6px;color:var(--text);font-size:13px;font-weight:700}
 .skill-line strong,.guide-heading {color:var(--player)}
@@ -717,13 +724,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-content" id="viewer-content">
 <div class="atlas-board">
-<div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
-<div class="skill-rows" id="skill-rows"></div>
+<div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><svg id="cast-layer" aria-hidden="true"></svg><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
+<div><div id="cast-info" aria-live="polite"></div><div class="skill-rows" id="skill-rows"></div></div>
 </div>
 <section class="opening-panel" id="opening-panel" aria-labelledby="opening-title" hidden>
 <h3 id="opening-title" data-i18n="openingSteps">Opening steps</h3>
 <p class="opening-summary" id="opening-summary"></p>
 <div class="opening-note"></div>
+<label><input id="show-deliveries" type="checkbox"/> <span data-i18n="deliveries">Show troop orders after the first plant</span></label>
 <ol class="opening-steps" id="opening-steps"></ol>
 </section>
 </div>
@@ -734,7 +742,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
-<script src="opening-guides.js?v=20261225-x3"></script>
+<script src="opening-guides.js?v=20261225-routes"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -792,10 +800,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       locate: ['Show', 'Показать'], use: ['Activate ×3','Активировать ×3'], general: ['General','Генерал'],
       troops: ['Troops','Бойцы'], barracks: ['Build barracks','Построить барак'], power: ['Build Power Plant','Построить станцию'],
       replace: ['Replace barracks with Power Plant','Заменить барак станцией'],
-      assumptions: ['Estimated times with no enemy interference. Assumes a 15 s boost to your barracks here and one road away, including casts from plants and capitals. Capitals never receive ×3. The 120 s cooldown starts on activation. Later construction is omitted. Tap Show to locate a destination.', 'Время расчётное, без вмешательства противника. Расчёт предполагает, что из лагеря, столицы и станции можно усилить свои бараки здесь и в одном переходе на 15 с. Столица не получает ×3. Перезарядка 120 с с момента применения. После первой станции показаны только активации. Кнопка «Показать» выделит цель на карте.'],
+      assumptions: ['Estimated times with no enemy interference. Assumes a 15 s boost to your barracks here and one road away, including casts from plants and capitals. Capitals never receive ×3. The 120 s cooldown starts on activation. Later buildings are unnumbered. Green rings show active barracks at cast start and cyan rings show nearby completed plants. The bonus includes changes during the 15 seconds. Tap Show to locate a destination.', 'Время расчётное, без вмешательства противника. Расчёт предполагает, что из лагеря, столицы и станции можно усилить свои бараки здесь и в одном переходе на 15 с. Столица не получает ×3. Перезарядка 120 с с момента применения. После первой ПП стройки идут без номеров. Зелёные кольца показывают работающие бараки в начале активки, голубые — готовые станции вблизи. Прирост учитывает изменения за все 15 секунд. Кнопка «Показать» выделит цель на карте.'],
       openOriginal: ['Open original image ↗', 'Открыть оригинал ↗'],
       missing: ['Map image could not be loaded.', 'Не удалось загрузить изображение карты.'],
       openingSteps: ['Opening steps', 'Стартовые шаги'], hideSteps: ['Hide steps', 'Скрыть шаги'],
+      deliveries: ['Show troop orders after the first plant', 'Показать отправки войск после первой ПП'],
       second: ['s', 'с'], ready: ['Ready', 'Готово'], arrive: ['Arrival', 'Прибытие'],
     };
     let language = 'en';
@@ -828,7 +837,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     };
 
     function mapImage(file) {
-      return file + '?v=20261225-x3';
+      return file + '?v=20261225-routes';
     }
 
     function getOptions(name) {
@@ -852,7 +861,45 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     const skillRows = document.querySelector('#skill-rows');
     const marker = document.querySelector('.site-focus');
     const playerTone = { red:'#ff827b', blue:'#80caff', green:'#7dda99', yellow:'#ffdc65' };
-    let focusNode = null;
+    let focusNode = null, castDetail = null;
+    const layer=document.querySelector('#cast-layer'), info=document.querySelector('#cast-info');
+    function showCast(button){
+      info.replaceChildren();
+      layer.replaceChildren();
+      castDetail=button?.detail;
+      if(!button)return;
+      const ru=language==='ru', d=castDetail;
+      info.append(el('strong','',button.caption+' · +'+button.bonus.toLocaleString(ru?'ru-RU':'en-US')+(ru?' бойцов':' troops')));
+      if(!d)return;
+      info.append(el('br',''),el('span','troop',(ru?'Бараки ':'Barracks ')+d.barracks.length),
+        ' · ',el('span','power',(ru?'ПП ':'Plants ')+d.plants.length),' · ',
+        d.route.length>1 ? (ru?'Переход ':'Travel ')+gameTime(d.depart)+' → '+gameTime(d.arrival) : (ru?'На месте':'Stay here'));
+    }
+    function drawCast(left,top,width,height,size){
+      layer.replaceChildren();
+      if(!castDetail)return;
+      Object.assign(layer.style,{left:left+'px',top:top+'px',width:width+'px',height:height+'px'});
+      const coords=currentPlan().coords;
+      const xy=n=>[coords[n][0]*width/100,coords[n][1]*height/100];
+      function shape(tag,attrs){
+        const item=document.createElementNS('http://www.w3.org/2000/svg',tag);
+        for(const [k,v] of Object.entries(attrs))item.setAttribute(k,v);
+        layer.append(item);
+      }
+      if(castDetail.route.length>1){
+        const points=castDetail.route.map(n=>xy(n).join(',')).join(' ');
+        for(const [stroke,w] of [['#061929',5],['#ffdc76',3]])
+          shape('polyline',{points,stroke,'stroke-width':w,'stroke-linejoin':'round',fill:'none','stroke-dasharray':'6 3'});
+      }
+      for(const [nodes,color] of [[castDetail.plants,'#63e0ff'],[castDetail.barracks,'#74ffb2']]){
+        for(const n of nodes){
+          const [cx,cy]=xy(n);
+          const r=n===focusNode?size/2+3:Math.max(6,size*.42);
+          for(const [stroke,w] of [['#061929',5],[color,3]])
+            shape('circle',{cx,cy,r,stroke,'stroke-width':w,fill:'none'});
+        }
+      }
+    }
     const gameTime = sec => Math.floor(Math.round(sec)/60) + ':' + String(Math.round(sec)%60).padStart(2,'0');
     function currentPlan() {
       const { name, options, index } = openSelection;
@@ -871,11 +918,12 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       const [x,y]=currentPlan().coords[focusNode];
       const factor=Math.min(viewerImage.clientWidth/viewerImage.naturalWidth,viewerImage.clientHeight/viewerImage.naturalHeight);
       const width=viewerImage.naturalWidth*factor, height=viewerImage.naturalHeight*factor;
-      const size=Math.max(22,(openSelection.mode==='1v1'?52:156)*factor);
+      const size=Math.max(19,(openSelection.mode==='1v1'?52:156)*factor);
       marker.style.width=marker.style.height=size+'px';
       marker.style.left=viewerImage.offsetLeft+viewerImage.clientWidth/2+width*(x/100-.5)+'px';
       marker.style.top=viewerImage.offsetTop+viewerImage.clientHeight/2+height*(y/100-.5)+'px';
       marker.hidden=false;
+      drawCast(viewerImage.offsetLeft+(viewerImage.clientWidth-width)/2,viewerImage.offsetTop+(viewerImage.clientHeight-height)/2,width,height,size);
     }
     viewerImage.addEventListener('load',focusPosition);
     new ResizeObserver(focusPosition).observe(viewerImage);
@@ -883,6 +931,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
       const pressed=button?.getAttribute('aria-pressed')==='true';
       focusNode=pressed?null:node;
+      showCast(pressed?null:button);
       for(const b of skillRows.querySelectorAll('button')) b.setAttribute('aria-pressed',String(!pressed&&button===b));
       viewerContent.scrollTop=0;
       focusPosition();
@@ -897,6 +946,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       focusNode=null;
       marker.hidden=true;
       skillRows.replaceChildren();
+      showCast(null);
       const plan=currentPlan();
       for(const [cap,p] of Object.entries(plan.players)){
         const line=el('div','skill-line');
@@ -908,6 +958,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           btn.append(el('span','',gameTime(cast.time)));
           btn.setAttribute('aria-pressed','false');
           btn.title=playerName(cap)+' · '+t('use')+' · '+cast.node+' · '+gameTime(cast.time);
+          btn.detail=p.castDetails?.[i];
+          btn.caption=playerName(cap)+' · ⚡'+(i+1)+' · '+cast.node+' · '+gameTime(cast.time);
+          btn.bonus=cast.bonus;
+          btn.id='cast-'+cap+'-'+i;
           btn.setAttribute('aria-label',btn.title);
           btn.addEventListener('click',()=>locateNode(cast.node,btn));
           line.append(btn);
@@ -915,10 +969,16 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         skillRows.append(line);
       }
     }
+    const deliveries=document.querySelector('#show-deliveries');
+    deliveries.addEventListener('change',renderOpening);
     function renderOpening() {
       const plan=currentPlan();
       openingSummary.textContent=t('assumptions');
       const box=document.querySelector('.opening-note'),ru=language==='ru';
+      if(openSelection.mode==='2v2'&&openSelection.name==='Oasis')
+        openingSummary.textContent+=ru?' Позиции нейтральных станций 22 и 44 на Oasis пока не подтверждены.':' Neutral plant positions 22 and 44 on Oasis are estimates.';
+      if(openSelection.mode==='2v2'&&openSelection.name==='Violet Highway')
+        openingSummary.textContent+=ru?' У фортов принято по 150 защитников. Возможные башни 10 и 64 исключены из застройки.':' The model assumes 150 defenders per fort and excludes potential tower sites 10 and 64.';
       const changed=plan.layout.add.length+plan.layout.remove.length;
       const description=changed
         ? (ru?'Изменено точек по сравнению с обычной расстановкой — '+changed+'.':'Changed sites compared with the base layout — '+changed+'.')
@@ -943,9 +1003,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         const ru=language==='ru';
         const add=(at,code,route,detail,node)=>actions.push({at,code,route,detail,node});
         let troops=0,general=0;
-        for(const m of p.moves){
+        const tail=(p.laterMoves||[]).filter(m=>m.kind==='G'||deliveries.checked);
+        for(const m of [...p.moves,...tail]){
           const army=m.kind==='T';
-          const code=army?'T'+(++troops):'G'+(++general);
+          const code=tail.includes(m)?(army?'T':'G'):army?'T'+(++troops):'G'+(++general);
           const title=army?t('troops')+' × '+m.count:t('general');
           let detail=title;
           if(m.join)detail+=ru?' · присоединить к отряду':' · join the column';
@@ -962,7 +1023,20 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           const action=isPlant?(p.builds.slice(0,i).some(x=>x.node===b.node)?'replace':'power'):'barracks';
           add(b.time,(isPlant?'P':'')+(i+1),t(action)+' · '+b.node,t('troops')+' × '+(isPlant?250:50)+' · '+t('ready')+' '+gameTime(b.time+(isPlant?15:3)),b.node);
         });
-        p.casts.forEach((c,i)=>add(c.time,'⚡'+(i+1),t('use')+' · '+c.node,gameTime(c.time)+' – '+gameTime(c.time+15),c.node));
+        for(const b of p.laterBuilds||[]){
+          const plant=b.kind==='P';
+          add(b.time,plant?'P':'•',t(plant?(b.replaces?'replace':'power'):'barracks')+' · '+b.node,
+            t('ready')+' '+gameTime(b.complete??b.end),b.node);
+        }
+        p.casts.forEach((c,i)=>{
+          const d=p.castDetails?.[i];
+          let text=gameTime(c.time)+' – '+gameTime(c.time+15)+' · +'+c.bonus+(ru?' бойцов':' troops');
+          if(d){
+            text+=(ru?' · Бараки ':' · Barracks ')+(d.barracks.join(', ')||'—')+(ru?' · ПП ':' · Plants ')+(d.plants.join(', ')||'—');
+          }
+          add(c.time,'⚡'+(i+1),t('use')+' · '+c.node,text,c.node);
+          actions.at(-1).castId='cast-'+cap+'-'+i;
+        });
         for(const a of actions.sort((a,b)=>a.at-b.at)){
           const row=el('li','opening-step');
           const when=el('div','');
@@ -971,7 +1045,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           what.append(el('span','step-route',a.route),el('span','step-action',a.detail));
           const locate=el('button','locate',t('locate'));
           locate.type='button';
-          locate.addEventListener('click',()=>locateNode(a.node));
+          locate.addEventListener('click',()=>{
+            const btn=a.castId&&document.getElementById(a.castId);
+            if(btn)btn.setAttribute('aria-pressed','false');
+            locateNode(a.node,btn);
+          });
           row.append(when,what,locate);
           steps.append(row);
         }
