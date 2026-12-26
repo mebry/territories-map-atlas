@@ -681,6 +681,20 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 .late-plan{padding:9px 0 4px;border-top:1px solid #53677b;margin-top:8px;line-height:1.55}
 .late-plan .locate{white-space:normal;text-align:left}
 .production-stat{margin:6px 0;color:#aed6ef;font-size:13px;font-variant-numeric:tabular-nums}
+.team-stock{margin:10px 0 15px;color:#d9e7ec;line-height:1.45}
+.team-stock h4{margin:0 0 4px;color:#fff;font-size:15px}
+.team-stock .stock-scroll{overflow:auto;margin:9px 0;background:#0b1c29;border-radius:8px}
+.team-stock table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:12px;white-space:nowrap}
+.team-stock th,.team-stock td{text-align:right;padding:6px 5px;border-bottom:1px solid #284253}
+.team-stock th{font-size:11px;color:#afc7d7}
+.team-stock th:first-child,.team-stock td:first-child{text-align:left}
+.team-stock tr:last-child td{border-bottom:0}
+.team-stock tr.active{background:#1c3c4e}
+.team-stock td.best{color:#8cf0c8;font-weight:750}
+.team-stock .stock-choice{font:inherit;font-weight:650;border:1px solid #496375;color:#e4edf4;background:#142b3b;border-radius:5px;margin:0;padding:5px 6px;cursor:pointer}
+.team-stock .stock-choice:hover,.team-stock tr.active button{color:#ffdc91;border-color:#ffdc91}
+.team-stock .stock-note{color:#abc3d2;font-size:12px;margin:5px 0}
+.team-stock .stock-pick{color:#9eead2;font-size:13px;margin:4px 0}
 .opening-step .step-code{font-size:13px}
 .skill-line button.quarter:is(:hover,[aria-pressed=true]){background:#713699;border-color:#fff}
 #cast-info.late strong{color:#ecb3ff}
@@ -807,7 +821,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
-<script src="strategies.js?v=20261226-duel"></script>
+<script src="strategies.js?v=20261226-reserves"></script>
 <script src="quarter.js?v=20261226-duel"></script>
 <script>
     'use strict';
@@ -1052,10 +1066,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       stat.replaceChildren();
       if(p.seq){
         stat.append(ru?(team?'Пара · Ø ':'Ø '):(team?'Team · Avg ':'Avg '),el('b','',Math.round(p.score).toLocaleString(ru?'ru-RU':'en-US')));
+        if(team&&p.reserves){
+          const value=t=>Math.round(p.reserves[t]).toLocaleString(ru?'ru-RU':'en-US');
+          stat.append(ru?' · Запас ':' · In camps ',el('b','','6:00 '+value(360)+' → 12:00 '+value(720)));
+        }
         const risks=Object.keys(p.players).filter(c=>p.players[c].solo2);
         if(risks.length)stat.append(el('em','',' · '+risks.map(playerName).join(' + ')+' ≥40 HP'));
       }
-      document.getElementById('map-report').href='compare.html?'+new URLSearchParams({lang:language,mode:openSelection.mode,map:openSelection.name,side:planKey(),plan:p.seq||list[0].seq});
+      document.getElementById('map-report').href='compare.html?'+new URLSearchParams({lang:language,mode:openSelection.mode,map:openSelection.name,side:planKey(),plan:p.seq||list[0].seq,...(team?{metric:'reserve12'}:{})});
     }
     selector.onchange=()=>{openSelection.strategy=Number(selector.value);displayViewerOption()};
     function playerName(cap) {
@@ -1165,6 +1183,46 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     }
     const deliveries=document.querySelector('#show-deliveries');
     deliveries.addEventListener('change',renderOpening);
+    function reserveComparison(plan,list){
+      const ru=language==='ru',fmt=value=>value.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
+      const caps=Object.keys(plan.players);
+      const name=(v,full=false)=>[...v.seq].map((s,i)=>(full?playerName(caps[i])+' ':'')+(s==='E'?(ru?'до':'before'):(ru?'после':'after'))).join(' / ');
+      const section=el('section','team-stock');
+      const title=el('h4','',ru?'Запас команды в лагерях':'Team troops in camps');
+      const hint=el('div','stock-note',caps.map(playerName).join(' / ')+(ru?' · Нажмите на вариант, чтобы открыть его очередь.':' · Select a timing to open that plan.'));
+      const wrap=el('div','stock-scroll'),table=el('table',''),head=el('thead',''),tr=el('tr','');
+      for(const text of [ru?'⚡1 и ПП':'⚡1 vs PP','6:00','12:00','Ø 10–12',ru?'+ за 120 с':'+ per 120 s'])tr.append(el('th','',text));
+      head.append(tr);table.append(head);
+      const body=el('tbody',''),get=[v=>v.reserves[360],v=>v.reserves[720],v=>v.reserveMean,v=>v.cycle];
+      const top=f=>Math.max(...list.map(f));
+      for(const seq of ['EE','EL','LE','LL']){
+        const i=list.findIndex(v=>v.seq===seq),v=list[i],current=plan.seq===seq;
+        const row=el('tr',current?'active':''),cell=el('td','');
+        const risk=Object.values(v.players).some(p=>p.solo2);
+        const btn=el('button','stock-choice',name(v)+(risk?' *':''));
+        btn.type='button';btn.setAttribute('aria-pressed',String(current));btn.title=name(v,true);
+        btn.onclick=()=>{
+          const y=openingPanel.scrollTop;
+          openSelection.strategy=i;displayViewerOption();
+          openingPanel.scrollTop=y;
+        };
+        cell.append(btn);row.append(cell);
+        for(const f of get)row.append(el('td',f(v)===top(f)?'best':'',fmt(f(v))));
+        body.append(row);
+      }
+      table.append(body);wrap.append(table);section.append(title,hint,wrap);
+      const picks=f=>list.filter(v=>f(v)===top(f)).map(v=>name(v,true)).join(' · ');
+      section.append(el('div','stock-pick',(ru?'В 12:00 — ':'At 12:00 — ')+picks(get[1])));
+      section.append(el('div','stock-pick',(ru?'В среднем с 10:00 до 12:00 — ':'Average from 10:00 to 12:00 — ')+picks(get[2])));
+      const sorted=list.map(get[1]).sort((a,b)=>b-a),gap=sorted[0]-sorted[1];
+      const diff=(ru?'Отрыв в 12:00 — ':'Lead at 12:00 — ')+fmt(gap)+(gap<sorted[0]*.01?' (<1%). ':'. ');
+      section.append(el('div','stock-note',diff+(ru?'Смотрите также средний запас и выпуск за полный цикл ×3. После 6:00 сохраняем территорию, учитываем P Late и повторяем ⚡4.':'Compare average reserves and full-cycle production too. After 6:00, land stays fixed, P Late costs are paid and ⚡4 repeats.')));
+      if(list.some(v=>Object.values(v.players).some(p=>p.solo2))){
+        section.append(el('div','stock-note',(ru?'* Нужен второй одиночный захват при ≥40 HP. Без него в 12:00 — ':'* Second solo capture requires ≥40 HP. Without it at 12:00 — ')+picks(v=>v.safeReserve.at12)+
+          (ru?', в среднем — ':', on average — ')+picks(v=>v.safeReserve.mean)+(ru?'. Это отдельный расчёт.':'. Separate simulation.')));
+      }
+      return section;
+    }
     function renderOpening() {
       const plan=currentPlan();
       const box=document.querySelector('.opening-note'),ru=language==='ru';
@@ -1193,6 +1251,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         const line=(css,txt)=>box.append(el('div',css,txt));
         box.replaceChildren();
         const list=choices(),margin=(list[0].score-list[1].score)/list[0].score;
+        if(openSelection.mode==='2v2')box.append(reserveComparison(plan,list));
         if(margin<.01)line('',ru?'У двух лучших вариантов разница меньше 1%. Сравните запасы на своём фланге.':'The top two plans differ by less than 1%. Compare forward reserves.');
         const solo=openSelection.mode==='1v1';
         line('late-plan',solo?(ru?'Когда нажать ⚡1':'First cast timing'):(ru?'Когда нажать ⚡1 вдвоём':'Timing the team’s first casts'));
@@ -1224,6 +1283,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           const a=p.casts[0],ready=p.builds.at(-1).end??p.builds.at(-1).complete,early=a.time<ready;
           line('production-stat',playerName(cap)+' · ⚡1 '+gameTime(a.time)+' (+'+a.bonus+') · '+(early?t('earlyPlan'):t('latePlan'))+' · '+(ru?'ПП готова ':'PP ready ')+gameTime(ready));
           const at=k=>[1,4].map(i=>p.snapshots[i][k]).join(' / ');
+          if(!solo){
+            const fmt=t=>p.reserves[t].toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
+            line('production-stat',(ru?'В лагерях · 6:00 ':'In camps · 6:00 ')+fmt(360)+' → 12:00 '+fmt(720));
+          }
           line('production-stat','3:00 / 6:00 · '+(ru?'Новые ПП ':'New plants ')+at('plants')+' · '+(ru?'Захваты ':'Captures ')+at('camps'));
         }
         line('late-plan',plan.late.length?(ru?'P Late · стройте за 250 местных бойцов, только если удержите лагеря до окупаемости.':'P Late · spend 250 local troops only if you can hold the area through payback.'):(ru?'До 12:00 выгодных поздних замен на занятой территории не найдено.':'No profitable late upgrade found on held land by 12:00.'));
