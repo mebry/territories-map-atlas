@@ -678,6 +678,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
 .skill-line{flex-wrap:wrap;justify-content:center}
 .skill-line button.quarter{color:#f3c6ff;border-color:#cf7bff;background:#361d50}
+.late-plan{padding:9px 0 4px;border-top:1px solid #53677b;margin-top:8px;line-height:1.55}
+.late-plan .locate{white-space:normal;text-align:left}
+.production-stat{margin:6px 0;color:#aed6ef;font-size:13px;font-variant-numeric:tabular-nums}
+.opening-step .step-code{font-size:13px}
 .skill-line button.quarter:is(:hover,[aria-pressed=true]){background:#713699;border-color:#fff}
 #cast-info.late strong{color:#ecb3ff}
 #cast-info:not(:empty)+.quarter-key{display:none}
@@ -803,8 +807,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
-<script src="strategies.js?v=1"></script>
-<script src="quarter.js?v=1"></script>
+<script src="strategies.js?v=20261226-pp"></script>
+<script src="quarter.js?v=20261226-pp"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -864,7 +868,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       close: ['✕  Close', '✕  Закрыть'],
       resolution: ['Full map layout / Original resolution', 'Полная карта / Исходное разрешение'],
       soloPlants: ['Numbers mark barracks. P marks the first plant. Tap ⚡ to locate the general.', 'Числа — бараки, P — первая станция. Нажми ⚡, чтобы найти генерала.'],
-      teamPlants: ['Use your capital’s color. Numbers mark barracks, P the first plant. Tap ⚡ to locate the general.', 'Смотри свой цвет. Числа — бараки, P — первая станция. Нажми ⚡, чтобы найти генерала.'],
+      teamPlants: ['Numbers mark barracks. P marks a plant. P Late means keep the barracks until a long game pays for the upgrade.', 'Числа — бараки, P — станция. P Late — оставь барак до затяжной игры. Срок окупаемости есть в шагах.'],
       neutralPlants: ['White rings mark neutral plants.', 'Белое кольцо — нейтральная станция.'],
       locate: ['Show', 'Показать'], use: ['Activate ×3','Активировать ×3'], general: ['General','Генерал'],
       troops: ['Troops','Бойцы'], barracks: ['Build barracks','Построить барак'], power: ['Build Power Plant','Построить станцию'],
@@ -878,6 +882,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     };
     let language = 'en';
     try { if (localStorage.getItem('atlas-language') === 'ru') language = 'ru'; } catch {}
+    const requestedLanguage = new URLSearchParams(location.search).get('lang');
+    if (['ru','en'].includes(requestedLanguage)) language = requestedLanguage;
     let activeMode = null;
     let openSelection = null;
     let refreshCatalogOnClose = false;
@@ -906,7 +912,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     };
 
     function mapImage(file) {
-      return file + '?v=20261225-paired';
+      return file + '?v=20261226-pp';
     }
 
     function getOptions(name) {
@@ -943,6 +949,13 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       info.append(el('strong','',button.caption+' · +'+button.bonus.toLocaleString(ru?'ru-RU':'en-US')+(ru?' бойцов':' troops')));
       if(!d)return;
       if(d.zone){
+        if(d.actual){
+          info.append(el('br',''),el('span','troop',(ru?'Бараки ':'Barracks ')+d.barracks.length),
+            ' · ',el('span','power',(ru?'ПП ':'Plants ')+d.plants.length),' · ',
+            d.route.length>1?gameTime(d.depart)+' '+d.route.join(' → '):(ru?'Остаться на ⚡3':'Stay at ⚡3'),
+            el('br',''),(ru?'После всех P Late за окно +':'After all P Late orders, per cast +')+d.repeat);
+          return;
+        }
         const stay=d.last===d.node;
         info.append(el('br',''),el('span','troop',(ru?'Бараки ':'Barracks ')+d.barracks.length),
           ' · ',el('span','power',(ru?'ПП ':'Plants ')+d.plants.length),' · ',
@@ -973,7 +986,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         }
       }
       if(!focusNode||castDetail?.zone){
-        const late=quarterPlans[currentPlan().file];
+        const late=currentPlan().nextCasts||quarterPlans[currentPlan().file];
         for(const d of castDetail?.zone?[castDetail]:Object.values(late)){
           const [cx,cy]=xy(d.node),r=size*.54;
           for(const [stroke,w] of [['#210c36',7],['#db79ff',4],['#fbeaff',1]])
@@ -1071,7 +1084,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       focusNode=null;
       marker.hidden=true;
       skillRows.replaceChildren();
-      document.getElementById('quarter-key').textContent=language==='ru'?'◯ Фиолетовый круг — ⚡4+ при контроле ≈¼ карты на игрока. Нажмите ⚡4+, чтобы увидеть зону.':'◯ Purple ring — ⚡4+ with ≈¼ of the map per player. Select ⚡4+ to see the zone.';
+      document.getElementById('quarter-key').textContent=currentPlan().nextCasts
+        ?(language==='ru'?'◯ Фиолетовый круг — ⚡4 на занятых точках. ¼ — отдельный расчёт при полной застройке своей четверти.':'◯ Purple ring — ⚡4 on held land. ¼ shows a fully built quarter separately.')
+        :(language==='ru'?'◯ Фиолетовый круг — ⚡4+ при контроле ≈¼ карты на игрока. Нажмите ⚡4+, чтобы увидеть зону.':'◯ Purple ring — ⚡4+ with ≈¼ of the map per player. Select ⚡4+ to see the zone.');
       requestAnimationFrame(focusPosition);
       showCast(null);
       const plan=currentPlan();
@@ -1094,11 +1109,19 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           line.append(btn);
         });
         const d=quarterPlans[plan.file][cap],ru=language==='ru';
-        const late=el('button','quarter','⚡4+');
+        if(plan.nextCasts){
+          const x=plan.nextCasts[cap],btn=el('button','quarter','⚡4');
+          btn.type='button';btn.id='cast-'+cap+'-3';
+          btn.append(el('span','',gameTime(x.time)));
+          btn.detail=x;btn.bonus=x.bonus;btn.caption=playerName(cap)+' · ⚡4 · '+x.node+' · '+gameTime(x.time);
+          btn.title=btn.caption;btn.setAttribute('aria-pressed','false');
+          btn.onclick=()=>locateNode(x.node,btn);line.append(btn);
+        }
+        const late=el('button','quarter',plan.nextCasts?'':'⚡4+');
         late.type='button';
         late.append(el('span','','¼'));
         late.detail=d;late.bonus=d.bonus;
-        late.caption=playerName(cap)+' · ⚡4+ · '+d.node;
+        late.caption=playerName(cap)+(plan.nextCasts?' · ¼ · ':' · ⚡4+ · ')+d.node;
         late.title=late.caption+(ru?' · Своя четверть карты':' · Your quarter of the map');
         late.setAttribute('aria-label',late.title);
         late.setAttribute('aria-pressed','false');
@@ -1111,8 +1134,13 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     deliveries.addEventListener('change',renderOpening);
     function renderOpening() {
       const plan=currentPlan();
-      openingSummary.textContent=t('assumptions');
       const box=document.querySelector('.opening-note'),ru=language==='ru';
+      openingSummary.textContent=t('assumptions');
+      if(plan.nextCasts){
+        openingSummary.textContent=ru?
+          'Расчёт без противника. ×3 действует 15 с на свои бараки здесь и через одну дорогу. Следующая активка доступна через 120 с. Зелёное кольцо показывает работающий барак, голубое — готовую станцию.':
+          'No enemy interference. Your barracks here and one road away receive ×3 for 15 s. Cooldown is 120 s. Green rings show active barracks and cyan rings show completed plants.';
+      }
       if(plan.seq){
         openingSummary.prepend(ru?'★ — лучший найденный вариант по среднему накопленному выпуску к 3:00, 4:00, 5:00 и 6:00. В 2×2 показан результат пары. «После ПП» — с момента готовности своей первой станции. ':'★ marks the highest average cumulative production at 3:00, 4:00, 5:00 and 6:00. In 2v2 the score is the team total. Late casts start once your first plant is complete. ');
         if(Object.values(plan.players).some(p=>p.solo2)) openingSummary.prepend(ru?'Для второго одиночного захвата нужно не менее 40 HP у генерала. ':'A second solo capture requires at least 40 HP. ');
@@ -1128,6 +1156,36 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         ? (ru?'Изменено точек по сравнению с обычной расстановкой — '+changed+'.':'Changed sites compared with the base layout — '+changed+'.')
         : (ru?'Расположение станций совпадает с базовым.':'The plant positions match the base layout.');
       box.replaceChildren(document.createTextNode(description+' '+(ru?'Номер у иконки без P означает временный барак. Ненумерованные станции — ориентиры для дальнейшего развития.':'A plain number next to a plant icon means a temporary barracks. Unnumbered plant icons are for later development.')));
+      if(plan.nextCasts){
+        const line=(css,txt)=>box.append(el('div',css,txt));
+        box.replaceChildren();
+        const list=choices(),margin=(list[0].score-list[1].score)/list[0].score;
+        if(margin<.01)line('',ru?'У двух лучших вариантов разница меньше 1%. Сравните запасы на своём фланге.':'The top two plans differ by less than 1%. Compare forward reserves.');
+        line('late-plan',ru?'Когда нажать ⚡1 вдвоём':'Timing the team’s first casts');
+        for(const seq of ['EE','LL']){
+          const v=list.find(x=>x.seq===seq);
+          const total=f=>Object.values(v.players).reduce((sum,p)=>sum+f(p),0);
+          const when=seq==='EE'?(ru?'Оба до':'Both before'):(ru?'Оба после':'Both after');
+          const fmt=x=>x.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
+          line('production-stat',when+' · ⚡1 +'+fmt(total(p=>p.casts[0].bonus))+' · Ø '+fmt(v.score)+
+            (ru?' · к 6:00 новых ПП ':' · by 6:00 new plants ')+total(p=>p.snapshots[4].plants)+
+            (ru?', захватов ':', captures ')+total(p=>p.snapshots[4].camps));
+        }
+        line('late-plan',ru?'Выбранная очередь':'Selected opening');
+        for(const [cap,p] of Object.entries(plan.players)){
+          const a=p.casts[0],ready=p.builds.at(-1).end,early=a.time<ready;
+          line('production-stat',playerName(cap)+' · ⚡1 '+gameTime(a.time)+' (+'+a.bonus+') · '+(early?t('earlyPlan'):t('latePlan'))+' · '+(ru?'ПП готова ':'PP ready ')+gameTime(ready));
+          const at=k=>[1,4].map(i=>p.snapshots[i][k]).join(' / ');
+          line('production-stat','3:00 / 6:00 · '+(ru?'Новые ПП ':'New plants ')+at('plants')+' · '+(ru?'Захваты ':'Captures ')+at('camps'));
+        }
+        line('late-plan',plan.late.length?(ru?'P Late · стройте за 250 местных бойцов, только если удержите лагеря до окупаемости.':'P Late · spend 250 local troops only if you can hold the area through payback.'):(ru?'До 12:00 выгодных поздних замен на занятой территории не найдено.':'No profitable late upgrade found on held land by 12:00.'));
+        for(const b of plan.late){
+          const btn=el('button','locate',playerName(b.cap)+' · '+b.node+' · '+gameTime(b.time)+(ru?' → окупится к ':' → pays off by ')+gameTime(b.pay));
+          btn.onclick=()=>locateNode(b.node);box.append(btn);
+        }
+        if(plan.late.length)line('production-stat',(ru?'Весь план P Late к 12:00 · +':'All late upgrades at 12:00 · +')+plan.lateGain[2]+(ru?' к запасу':' in camps'));
+        line('production-stat',ru?'Без иконки на обычной точке оставляйте барак. Дальние ПП без номера — на случай расширения. Изменения к классической схеме ниже.':'Keep barracks at ordinary sites without icons. Unnumbered distant plants are for expansion. Changes from Classic are shown below.');
+      }
       if(changed){
         for(const [list,title] of [[plan.layout.add,ru?'Станция':'Plant'],[plan.layout.remove,ru?'Барак':'Barracks']]){
           for(const node of list){
@@ -1167,10 +1225,19 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           const action=isPlant?(p.builds.slice(0,i).some(x=>x.node===b.node)?'replace':'power'):'barracks';
           add(b.time,(isPlant?'P':'')+(i+1),t(action)+' · '+b.node,t('troops')+' × '+(isPlant?250:50)+' · '+t('ready')+' '+gameTime(b.time+(isPlant?15:3)),b.node);
         });
-        for(const b of p.laterBuilds||[]){
+        for(const [i,b] of (p.laterBuilds||[]).entries()){
           const plant=b.kind==='P';
-          add(b.time,plant?'P':'•',t(plant?(b.replaces?'replace':'power'):'barracks')+' · '+b.node,
+          const code=plan.nextCasts?(plant?'P':'')+(p.builds.length+i+1):(plant?'P':'•');
+          add(b.time,code,t(plant?(b.replaces?'replace':'power'):'barracks')+' · '+b.node,
             t('ready')+' '+gameTime(b.complete??b.end),b.node);
+        }
+        if(plan.nextCasts){
+          for(const b of plan.late.filter(b=>b.cap===cap))add(b.time,'P Late',t('replace')+' · '+b.node,
+            t('troops')+' × 250 · '+t('ready')+' '+gameTime(b.end)+(ru?' · окупится к ':' · pays off by ')+gameTime(b.pay),b.node);
+          const next=plan.nextCasts[cap];
+          if(next.route.length>1)add(next.depart,'G',next.route.join(' → '),t('arrive')+' '+gameTime(next.time),next.node);
+          add(next.time,'⚡4',t('use')+' · '+next.node,'+'+next.bonus+(ru?' · далее каждые 120 с на этом месте':' · repeat here every 120 s'),next.node);
+          actions.at(-1).castId='cast-'+cap+'-3';
         }
         p.casts.forEach((c,i)=>{
           const d=p.castDetails?.[i];
@@ -1205,7 +1272,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         const row=el('li','opening-step');
         const btn=el('button','locate',t('locate'));
         btn.onclick=()=>locateNode(node);
-        row.append(el('span','step-code','×3'),el('span','step-route',playerName(cap)+' → '+node),btn);
+        row.append(el('span','step-code','×3'),el('span','step-route',playerName(cap)+' → '+node+(plan.wide?' · +'+plan.wide[cap].bonus:'')),btn);
         stepList.append(row);
       }
     }
