@@ -807,8 +807,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <div class="viewer-foot"><span data-i18n="resolution">Full map layout   /   Original resolution</span><a href="#" id="open" rel="noopener noreferrer" target="_blank" data-i18n="openOriginal">Open original image ↗</a></div>
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
-<script src="strategies.js?v=20261226-pp"></script>
-<script src="quarter.js?v=20261226-pp"></script>
+<script src="strategies.js?v=20261226-duel"></script>
+<script src="quarter.js?v=20261226-duel"></script>
 <script>
     'use strict';
     const names=['Savanna','Heartland','Oasis','Black Forest','Riverlands','Archipelago','Frostpeak','Caldera','Emerald Jungle','Mirefen','Sakura Vale','Violet Highway'];
@@ -912,7 +912,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     };
 
     function mapImage(file) {
-      return file + '?v=20261226-pp';
+      return file + '?v=20261226-duel';
     }
 
     function getOptions(name) {
@@ -946,6 +946,13 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       info.classList.toggle('late',!!castDetail?.zone);
       if(!button)return;
       const ru=language==='ru', d=castDetail;
+      if(d?.move){
+        const m=d.move;
+        info.append(el('strong','',button.caption+' · '+gameTime(m.time)+' → '+gameTime(m.arrival)),el('br',''),
+          m.route.join(' → '),m.guard?(ru?' · защита ':' · guard ')+m.guard:'',
+          m.pause?(ru?' · пауза до ':' · paused until ')+gameTime(m.pause):'');
+        return;
+      }
       info.append(el('strong','',button.caption+' · +'+button.bonus.toLocaleString(ru?'ru-RU':'en-US')+(ru?' бойцов':' troops')));
       if(!d)return;
       if(d.zone){
@@ -994,10 +1001,17 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         }
         if(!castDetail)return;
       }
+      if(!castDetail)return;
       if(castDetail.route?.length>1){
         const points=castDetail.route.map(n=>xy(n).join(',')).join(' ');
         for(const [stroke,w] of [['#061929',5],['#ffdc76',3]])
           shape('polyline',{points,stroke,'stroke-width':w,'stroke-linejoin':'round',fill:'none','stroke-dasharray':'6 3'});
+      }
+      if(castDetail.move){
+        const path=castDetail.route.map(xy);
+        const [ax,ay]=path.at(-2),[bx,by]=path.at(-1),angle=Math.atan2(by-ay,bx-ax)*180/Math.PI;
+        shape('path',{d:'M -8 -6 L 7 0 L -8 6 L -5 0 Z',transform:'translate('+((ax+bx)/2)+' '+((ay+by)/2)+') rotate('+angle+')',fill:'#ffde72',stroke:'#0b2335','stroke-width':1.5});
+        return;
       }
       for(const [nodes,color] of [[castDetail.plants,'#63e0ff'],[castDetail.barracks,'#74ffb2']]){
         for(const n of nodes){
@@ -1128,6 +1142,25 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         late.onclick=()=>locateNode(d.node,late);
         line.append(late);
         skillRows.append(line);
+        if(plan.nextCasts&&openSelection.mode==='1v1'){
+          const routes=el('div','skill-line');
+          routes.style.setProperty('--player','#84ddff');
+          routes.append(el('strong','',ru?'Старт':'Start'));
+          for(const kind of ['T','G']){
+            const moves=[...p.moves,...p.laterMoves].filter(m=>m.kind===kind).slice(0,2);
+            for(const [i,m] of moves.entries()){
+              const label=kind+(i+1),btn=el('button','',label);
+              btn.type='button';btn.id='start-'+label;
+              btn.append(el('span','',kind==='T'?'×'+m.count:gameTime(m.time)));
+              btn.detail={move:m,route:m.route};
+              btn.title=btn.caption=label+' · '+(kind==='T'?t('troops')+' × '+m.count:t('general'));
+              btn.setAttribute('aria-pressed','false');
+              btn.onclick=()=>locateNode(m.route.at(-1),btn);
+              routes.append(btn);
+            }
+          }
+          skillRows.append(routes);
+        }
       }
     }
     const deliveries=document.querySelector('#show-deliveries');
@@ -1161,19 +1194,34 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         box.replaceChildren();
         const list=choices(),margin=(list[0].score-list[1].score)/list[0].score;
         if(margin<.01)line('',ru?'У двух лучших вариантов разница меньше 1%. Сравните запасы на своём фланге.':'The top two plans differ by less than 1%. Compare forward reserves.');
-        line('late-plan',ru?'Когда нажать ⚡1 вдвоём':'Timing the team’s first casts');
-        for(const seq of ['EE','LL']){
+        const solo=openSelection.mode==='1v1';
+        line('late-plan',solo?(ru?'Когда нажать ⚡1':'First cast timing'):(ru?'Когда нажать ⚡1 вдвоём':'Timing the team’s first casts'));
+        for(const seq of (solo?['E','L']:['EE','LL'])){
           const v=list.find(x=>x.seq===seq);
           const total=f=>Object.values(v.players).reduce((sum,p)=>sum+f(p),0);
-          const when=seq==='EE'?(ru?'Оба до':'Both before'):(ru?'Оба после':'Both after');
+          const when=solo?t(seq==='E'?'earlyPlan':'latePlan'):seq==='EE'?(ru?'Оба до':'Both before'):(ru?'Оба после':'Both after');
           const fmt=x=>x.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
           line('production-stat',when+' · ⚡1 +'+fmt(total(p=>p.casts[0].bonus))+' · Ø '+fmt(v.score)+
             (ru?' · к 6:00 новых ПП ':' · by 6:00 new plants ')+total(p=>p.snapshots[4].plants)+
-            (ru?', захватов ':', captures ')+total(p=>p.snapshots[4].camps));
+            (ru?', захватов ':', captures ')+total(p=>p.snapshots[4].camps)+
+            (solo?(ru?', в лагерях ':', in camps ')+fmt(total(p=>p.snapshots[4].stock)):''));
+        }
+        if(solo){
+          const byStock=list.slice().sort((a,b)=>Object.values(b.players)[0].snapshots[4].stock-Object.values(a.players)[0].snapshots[4].stock)[0];
+          line('',(ru?'По запасу ровно к 6:00 лидирует вариант «':'At 6:00 the larger reserve comes from “')+t(byStock.seq==='E'?'earlyPlan':'latePlan')+
+            (ru?'». В стартовую очередь включены дополнительные ПП, которые вернули затраты к 6:00 по сравнению с сохранением барака.':'”. Extra plants in the opening recover their cost by 6:00 compared with keeping the barracks.'));
+          const before=list.find(x=>x.seq==='E'),after=list.find(x=>x.seq==='L');
+          const gain=after.cycle-before.cycle;
+          const num=x=>Math.abs(x).toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
+          line('late-plan',ru?'Если удерживать те же лагеря':'If you keep the same camps');
+          line('production-stat',gain===0
+            ?(ru?'После застройки обе очереди дают одинаковый выпуск за 120 с.':'Both openings produce the same number per 120 s when built out.')
+            :t(gain>0?'latePlan':'earlyPlan')+' · +'+num(gain)+(ru?' бойцов за каждые 120 с после застройки':' more troops every 120 s once built out'));
+          line('production-stat',(ru?'Запас к 12:00 с учётом P Late · до ':'In camps at 12:00 including P Late · before ')+num(before.reserves[720])+(ru?' · после ':' · after ')+num(after.reserves[720]));
         }
         line('late-plan',ru?'Выбранная очередь':'Selected opening');
         for(const [cap,p] of Object.entries(plan.players)){
-          const a=p.casts[0],ready=p.builds.at(-1).end,early=a.time<ready;
+          const a=p.casts[0],ready=p.builds.at(-1).end??p.builds.at(-1).complete,early=a.time<ready;
           line('production-stat',playerName(cap)+' · ⚡1 '+gameTime(a.time)+' (+'+a.bonus+') · '+(early?t('earlyPlan'):t('latePlan'))+' · '+(ru?'ПП готова ':'PP ready ')+gameTime(ready));
           const at=k=>[1,4].map(i=>p.snapshots[i][k]).join(' / ');
           line('production-stat','3:00 / 6:00 · '+(ru?'Новые ПП ':'New plants ')+at('plants')+' · '+(ru?'Захваты ':'Captures ')+at('camps'));
@@ -1184,6 +1232,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           btn.onclick=()=>locateNode(b.node);box.append(btn);
         }
         if(plan.late.length)line('production-stat',(ru?'Весь план P Late к 12:00 · +':'All late upgrades at 12:00 · +')+plan.lateGain[2]+(ru?' к запасу':' in camps'));
+        if(solo){
+          line('late-plan',ru?'Оставить бараки в стартовой зоне':'Keep these opening barracks');
+          for(const node of plan.hold){
+            const btn=el('button','locate',node);
+            btn.type='button';btn.onclick=()=>locateNode(node);
+            box.append(btn);
+          }
+        }
         line('production-stat',ru?'Без иконки на обычной точке оставляйте барак. Дальние ПП без номера — на случай расширения. Изменения к классической схеме ниже.':'Keep barracks at ordinary sites without icons. Unnumbered distant plants are for expansion. Changes from Classic are shown below.');
       }
       if(changed){
@@ -1208,7 +1264,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         const tail=(p.laterMoves||[]).filter(m=>m.kind==='G'||deliveries.checked);
         for(const m of [...p.moves,...tail]){
           const army=m.kind==='T';
-          const code=tail.includes(m)?(army?'T':'G'):army?'T'+(++troops):'G'+(++general);
+          const code=tail.includes(m)&&openSelection.mode!=='1v1'?(army?'T':'G'):army?'T'+(++troops):'G'+(++general);
           const title=army?t('troops')+' × '+m.count:t('general');
           let detail=title;
           if(m.join)detail+=ru?' · присоединить к отряду':' · join the column';
@@ -1219,6 +1275,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           if(Number.isFinite(m.arrival??m.end))detail+=' · '+t('arrive')+' '+gameTime(m.arrival??m.end);
           if(Number.isFinite(m.pause??m.pauseUntil))detail+=(ru?' · пауза до ':' · paused until ')+gameTime(m.pause??m.pauseUntil);
           add(m.time,code,m.route.join(' → '),detail,m.route.at(-1));
+          if(plan.nextCasts&&openSelection.mode==='1v1'&&/^[TG][12]$/.test(code))actions.at(-1).castId='start-'+code;
         }
         p.builds.forEach((b,i)=>{
           const isPlant=b.kind==='P';
@@ -1296,7 +1353,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       viewerImage.alt = `${name} — ${label}`;
       viewerError.textContent = t('missing');
       skillTimes();
-      const order = t(mode === '1v1' ? 'soloPlants' : 'teamPlants');
+      const order = t(mode === '1v1' && !currentPlan().nextCasts ? 'soloPlants' : 'teamPlants');
       document.querySelector('.viewer-foot [data-i18n="resolution"]').textContent = order + (currentPlan().neutral.length ? ' ' + t('neutralPlants') : '');
       if (!openingPanel.hidden) renderOpening();
       guideToggle.textContent = t(openingPanel.hidden ? 'openingSteps' : 'hideSteps');
