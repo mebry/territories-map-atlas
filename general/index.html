@@ -734,6 +734,33 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 .enlarged .viewer-map{padding:2px}
 #restore-map{display:none}
 .enlarged #restore-map{display:block;position:absolute;right:6px;top:6px;z-index:2;background:#091828ee;padding:6px 10px}
+
+@media(max-width:920px){.site-header .brand-name{display:none}.site-header{padding-inline:12px}.header-tools{gap:6px}.atlas-nav a{padding:7px 8px;font-size:12px}}
+@media(max-width:530px){.site-header .brand{display:none}.site-header{padding:0 6px}.header-tools{width:100%;justify-content:space-between}.atlas-nav{gap:1px}.atlas-nav a{padding:6px 5px;font-size:11px}.site-header .language-switch button{min-width:28px;padding:4px}}
+@media(max-width:375px){.atlas-nav a{font-size:10px;padding-inline:3px}.header-tools{gap:2px}}
+
+#contact-switch{font-size:13px;border:1px solid #65cdb0;background:#102e32;color:#9beaca;border-radius:7px;padding:6px 9px;font-weight:700}
+#contact-switch:is(:hover,[aria-pressed=true]){background:#96e7c9;color:#092427}
+.open-play{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));gap:14px;margin:12px 0 18px}
+.open-side{padding:14px;border:1px solid #365566;border-top:3px solid var(--tone);background:#0b1c29;border-radius:10px}
+.open-side h4{color:var(--tone);letter-spacing:.02em}
+.build-strip{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.open-side button{margin:0;text-align:left;color:#e3edf6;background:#132d40;border:1px solid #446074;border-radius:6px;padding:6px 9px;font:inherit;line-height:1.45;font-size:13px;font-variant-numeric:tabular-nums}
+.build-strip b{display:block}
+.build-strip small{color:#abc3d2;font-size:12px}
+.build-strip .station-order{border-color:#408eba;color:#83dcff;background:#10304a}
+.build-strip .cast-order,.open-side .cast-jump{border-color:#ad8e51;color:#ffe0a2;background:#342c1e}
+.open-side button:hover{border-color:white}
+.open-side .cast-jump{margin:8px 0 4px;font-weight:700}
+.open-side .camp-line{font-size:13px;color:#b1ccdf;line-height:1.55}
+.open-side .camp-line strong{color:#98ebcc}
+.opening-panel .team-stock{margin-top:0}
+#plan-stat .stock-value{color:#a6f2d5;white-space:nowrap;margin-inline:3px}
+.contact-switches{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.contact-switches .locate[aria-pressed=true]{color:#102231;background:#ffdc91}
+.team-stock .stock-scroll th{font-size:12px}
+.contact-step{border-left:3px solid #86ddbd}
+@media(max-width:600px){#contact-switch{font-size:12px}.viewer-foot{flex-wrap:wrap}.atlas-board{min-height:440px}.viewer-content{min-width:0}}
 </style>
 </head>
 <body>
@@ -746,6 +773,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <nav class="atlas-nav" aria-label="Atlas">
 <a href="../index.html" data-i18n="classicMode">Classic</a>
 <a href="index.html" aria-current="page" data-i18n="generalMode">⚡ General ×3</a>
+<a href="index.html?plan=contact" data-i18n="contactMode">×3 · Fight 3–4 min</a>
 </nav>
 <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-language="en" lang="en" aria-pressed="true">EN</button><button type="button" data-language="ru" lang="ru" aria-pressed="false">RU</button></div>
 </div>
@@ -801,7 +829,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </div>
 <div class="viewer-content" id="viewer-content">
 <div class="atlas-board">
-<div class="plan-bar"><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare</a></div>
+<div class="plan-bar"><button type="button" id="contact-switch" aria-pressed="false" data-i18n="contactMode">×3 · Fight 3–4 min</button><select id="plan-select" aria-label="Strategy" data-i18n-aria="planChoice"></select><span id="plan-stat" aria-live="polite"></span><a class="report-link" id="map-report" href="compare.html" data-i18n="compare">Compare</a></div>
 <div class="viewer-map"><div class="viewer-art-frame"><img alt="" id="full"/><svg id="cast-layer" aria-hidden="true"></svg><span class="site-focus" hidden></span></div><p class="viewer-error" id="viewer-error"></p></div>
 <div><div id="cast-info" aria-live="polite"></div><div class="quarter-key" id="quarter-key"></div><div class="skill-rows" id="skill-rows"></div></div>
 </div>
@@ -822,6 +850,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 </dialog>
 <script src="opening-guides.js?v=20261225-paired"></script>
 <script src="strategies.js?v=20261226-reserves"></script>
+<script src="contact.js?v=20261227"></script>
 <script src="quarter.js?v=20261226-duel"></script>
 <script>
     'use strict';
@@ -844,6 +873,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     const openingSummary = document.querySelector('#opening-summary');
     const stepList = document.querySelector('#opening-steps');
     const translations = {
+      contactMode: ['×3 · Fight 3–4 min','×3 · Бой 3–4 мин'],
       classicMode: ['Classic','Классика'], generalMode: ['⚡ General ×3','⚡ Генерал ×3'],
       home: ['Territories Atlas — home', 'Territories Atlas — главная'],
       language: ['Language', 'Язык'],
@@ -894,6 +924,19 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       deliveries: ['Show troop orders after the first plant', 'Показать отправки войск после первой ПП'],
       second: ['s', 'с'], ready: ['Ready', 'Готово'], arrive: ['Arrival', 'Прибытие'],
     };
+    const contactMode=new URLSearchParams(location.search).get('plan')==='contact';
+    if(contactMode){
+      document.querySelector('.atlas-nav [aria-current]').removeAttribute('aria-current');
+      document.querySelector('.atlas-nav a[data-i18n="contactMode"]').setAttribute('aria-current','page');
+      Object.assign(translations,{
+        heroFirst:['First fight.','Первый бой.'],heroSecond:['3–4 minutes.','3–4 минуты.'],
+        heroDescription:['Bank troops for first contact. Check both casts and pick a rally time in Opening steps.', 'Накопи войска к первому бою. Открой стартовые шаги, чтобы увидеть обе активки и выбрать время сбора.'],
+        soloCollection:['×3 · First fight · Solo','×3 · Первый бой · Дуэли'],
+        teamCollection:['×3 · First fight · Teams','×3 · Первый бой · Команды'],
+        fullReport:['Compare reserves ↗','Сравнить запасы ↗']
+      });
+    }
+    const reportFile=contactMode?'contact.html':'compare.html';
     let language = 'en';
     try { if (localStorage.getItem('atlas-language') === 'ru') language = 'ru'; } catch {}
     const requestedLanguage = new URLSearchParams(location.search).get('lang');
@@ -930,10 +973,11 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     }
 
     function getOptions(name) {
+      const fileFor=key=>contactMode?contactPlans[name][key].file:timingPlans[name][key][0].file;
       if (activeMode === '1v1') {
-        return ['left', 'right'].map(side => ({ side, file: mapImage(timingPlans[name][side][0].file) }));
+        return ['left', 'right'].map(side => ({ side, file: mapImage(fileFor(side)) }));
       }
-      const options = Object.entries(openingGuides[name]).filter(([label])=>label.includes(' + ')).map(([label])=>({label,file:timingPlans[name][label][0].file}));
+      const options = Object.entries(openingGuides[name]).filter(([label])=>label.includes(' + ')).map(([label])=>({label,file:fileFor(label)}));
       const sides = mapSideLabels[name] ?? teamSideLabels;
       const positions=['leftSide','rightSide','topSide','bottomSide','topLeft','topRight','bottomLeft','bottomRight'];
       return options.map(option => ({
@@ -1007,7 +1051,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         }
       }
       if(!focusNode||castDetail?.zone){
-        const late=currentPlan().nextCasts||quarterPlans[currentPlan().file];
+        const late=currentPlan().nextCasts||quarterPlans[currentPlan().file]||{};
         for(const d of castDetail?.zone?[castDetail]:Object.values(late)){
           const [cx,cy]=xy(d.node),r=size*.54;
           for(const [stroke,w] of [['#210c36',7],['#db79ff',4],['#fbeaff',1]])
@@ -1043,15 +1087,35 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       return item.side||item.label;
     }
     function choices(){return timingPlans[openSelection.name][planKey()]}
+    const fightToggle=document.getElementById('contact-switch');
+    function fightData(){return contactPlans[openSelection.name][planKey()]}
+    function changePlan(contact,idx=0,safe=false){
+      Object.assign(openSelection,{contact,strategy:idx,safe,rally:-1});
+      displayViewerOption();
+    }
+    fightToggle.onclick=()=>changePlan(!openSelection.contact,openSelection.strategy);
     function currentPlan() {
       const { name, options, index } = openSelection;
       const item = options[index];
       const original=openingGuides[name][item.side || item.label];
+      if(openSelection.contact){
+        const z=fightData(),q=openSelection.safe&&z.safe?z.safe:z;
+        const players={...q.players};
+        if(openSelection.rally>=0)for(const [c,p] of Object.entries(players)){
+          const a=p.rally[openSelection.rally],d=p.castDetails[1];
+          players[c]={...p,casts:[p.casts[0],{...p.casts[1],bonus:a.bonus}],
+            castDetails:[p.castDetails[0],{...d,coverage:a.coverage,barracks:d.barracks.filter(n=>!a.paused.includes(n))}]};
+        }
+        return {...original,...q,players,seq:null,nextCasts:null,wide:null,late:[],hold:[],normal:z.normal};
+      }
       const plan=choices()[openSelection.strategy??0];
       return plan?{...original,...plan}:original;
     }
     function strategyLabels(){
       const list=choices(),ru=language==='ru',p=currentPlan(),team=openSelection.mode==='2v2';
+      fightToggle.setAttribute('aria-pressed',String(!!p.contact));
+      fightToggle.textContent=p.contact?(ru?'← Обычный ×3':'← Standard ×3'):t('contactMode');
+      selector.hidden=!!p.contact;
       selector.replaceChildren();
       for(const [i,v] of list.entries()){
         const title=Object.keys(v.players).map((cap,k)=>{
@@ -1064,6 +1128,17 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       selector.value=String(openSelection.strategy);
       const stat=document.getElementById('plan-stat');
       stat.replaceChildren();
+      if(p.contact){
+        if(openSelection.rally>=0){
+          const j=openSelection.rally;
+          stat.append((ru?'Сбор к ':'Rally by ')+gameTime(180+j*30)+' · '+Object.keys(p.players).map(c=>playerName(c)+' '+Math.round(p.players[c].rally[j].count)).join(' / '));
+        }else stat.append(team?(ru?'Запас пары ':'Team '):(ru?'В лагерях ':'In camps '));
+        if(openSelection.rally<0)for(const [i,n] of p.stock.entries())stat.append(el('b','stock-value',gameTime(180+i*30)+'  '+Math.round(n).toLocaleString(ru?'ru-RU':'en-US')));
+        const risk=Object.keys(p.players).filter(c=>p.players[c].solo2);
+        if(risk.length)stat.append(el('em','',' · '+risk.map(playerName).join(' + ')+' ≥40 HP'));
+        document.getElementById('map-report').href='contact.html?'+new URLSearchParams({lang:language,mode:openSelection.mode,map:openSelection.name,side:planKey()});
+        return;
+      }
       if(p.seq){
         stat.append(ru?(team?'Пара · Ø ':'Ø '):(team?'Team · Avg ':'Avg '),el('b','',Math.round(p.score).toLocaleString(ru?'ru-RU':'en-US')));
         if(team&&p.reserves){
@@ -1122,6 +1197,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       requestAnimationFrame(focusPosition);
       showCast(null);
       const plan=currentPlan();
+      if(plan.contact)document.getElementById('quarter-key').textContent=language==='ru'?'⚡1 до готовности ПП · нажми на время, чтобы увидеть место и бараки':'⚡1 before plant completion · select a time to see the site and barracks';
       for(const [cap,p] of Object.entries(plan.players)){
         const line=el('div','skill-line');
         line.style.setProperty('--player',playerTone[plan.colors[cap]]||'#ffdb77');
@@ -1129,7 +1205,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         p.casts.forEach((cast,i)=>{
           const btn=el('button','','⚡'+(i+1));
           btn.type='button';
-          btn.append(el('span','',gameTime(cast.time)));
+          btn.append(el('span','',gameTime(cast.time)+(plan.contact?' · '+cast.node:'')));
           btn.setAttribute('aria-pressed','false');
           btn.title=playerName(cap)+' · '+t('use')+' · '+cast.node+' · '+gameTime(cast.time);
           btn.detail=p.castDetails?.[i];
@@ -1140,7 +1216,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           btn.addEventListener('click',()=>locateNode(cast.node,btn));
           line.append(btn);
         });
-        const d=quarterPlans[plan.file][cap],ru=language==='ru';
+        const ru=language==='ru';
+        if(!plan.contact){
+        const d=quarterPlans[plan.file][cap];
         if(plan.nextCasts){
           const x=plan.nextCasts[cap],btn=el('button','quarter','⚡4');
           btn.type='button';btn.id='cast-'+cap+'-3';
@@ -1159,13 +1237,14 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         late.setAttribute('aria-pressed','false');
         late.onclick=()=>locateNode(d.node,late);
         line.append(late);
+        }
         skillRows.append(line);
-        if(plan.nextCasts&&openSelection.mode==='1v1'){
+        if((plan.nextCasts||plan.contact)&&openSelection.mode==='1v1'){
           const routes=el('div','skill-line');
           routes.style.setProperty('--player','#84ddff');
           routes.append(el('strong','',ru?'Старт':'Start'));
           for(const kind of ['T','G']){
-            const moves=[...p.moves,...p.laterMoves].filter(m=>m.kind===kind).slice(0,2);
+            const moves=[...p.moves,...(p.laterMoves||[])].filter(m=>m.kind===kind).slice(0,2);
             for(const [i,m] of moves.entries()){
               const label=kind+(i+1),btn=el('button','',label);
               btn.type='button';btn.id='start-'+label;
@@ -1223,10 +1302,135 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       }
       return section;
     }
+    function openingCards(plan,ru){
+      const cards=el('div','open-play');
+      const fmt=n=>n.toLocaleString(ru?'ru-RU':'en-US',{maximumFractionDigits:1});
+      for(const [cap,p] of Object.entries(plan.players)){
+        const block=el('div','open-side');
+        block.style.setProperty('--tone',playerTone[plan.colors[cap]]||'#84ddff');
+        const first=p.builds.find(x=>x.kind==='P');
+        const who=openSelection.mode==='1v1'?optionName(openSelection.options[openSelection.index]):playerName(cap);
+        const plants=p.builds.filter(b=>b.kind==='P').length;
+        const barracks=new Set(p.builds.map(b=>b.node)).size-plants;
+        block.append(el('h4','',who+' · '+(ru?'Бараки ':'Barracks ')+barracks+(ru?' · ПП ':' · Plants ')+plants));
+        const t1=p.moves.find(x=>x.kind==='T'),g1=p.moves.find(x=>x.kind==='G');
+        block.append(el('div','camp-line','0:00 · '+t1.count+' → '+t1.route.at(-1)+(ru?' · генерал → ':' · general → ')+(g1??t1).route.at(-1)));
+        const strip=el('div','build-strip');
+        function jump(i){
+          const btn=document.getElementById('cast-'+cap+'-'+i);
+          btn.setAttribute('aria-pressed','false');
+          locateNode(p.casts[i].node,btn);
+        }
+        const rows=p.builds.map((b,k)=>({...b,label:(b.kind==='P'?'P':'')+(k+1)}));
+        p.casts.forEach((v,i)=>rows.push({...v,cast:i,label:'⚡'+(i+1)}));
+        for(const x of rows.sort((a,b)=>a.time-b.time)){
+          const cast=x.cast!==undefined,isPlant=x.kind==='P';
+          const b=el('button',cast?'cast-order':isPlant?'station-order':'');
+          b.type='button';
+          const tag=cast?t('use'):isPlant?t(x.replaces?'replace':'power'):t('barracks');
+          b.title=tag+' · '+x.node+' · '+gameTime(x.time);
+          b.setAttribute('aria-label',x.label+' · '+b.title);
+          b.append(el('b','',x.label+' · '+x.node),el('small','',gameTime(x.time)));
+          b.onclick=()=>cast?jump(x.cast):locateNode(x.node);
+          strip.append(b);
+        }
+        block.append(strip);
+        for(const b of p.builds.filter(x=>x.kind==='P')){
+          const when=gameTime(b.time)+' → '+gameTime(b.end??b.complete);
+          block.append(el('div','camp-line',b.node+' · '+(b.replaces?(ru?'замени барак на ПП':'replace barracks with plant'):(ru?'сразу ПП':'build plant directly'))+' · '+when));
+        }
+        for(const [i,cast] of p.casts.entries()){
+          const d=p.castDetails[i],btn=el('button','cast-jump','⚡'+(i+1)+' · '+gameTime(cast.time)+' → '+cast.node+' · +'+fmt(cast.bonus));
+          btn.type='button';btn.onclick=()=>jump(i);block.append(btn);
+          const ready=first&&(first.end??first.complete),remain=ready-cast.time;
+          const note=!i&&first?(remain>0?(ru?'До готовности ПП ещё ':'Plant ready in ')+remain+(ru?' с. ':' s. '):(ru?'ПП готова. ':'Plant online. ')):'';
+          const legs=p.moves.filter(m=>m.kind==='G'&&m.time>=(i?p.casts[i-1].time+15:0)&&(m.arrival??m.end)<=cast.time);
+          const travel=legs.length?legs.map(m=>gameTime(m.time)+' '+m.route.join(' → ')).join(' / '):(ru?'Оставайся на месте':'Stay here');
+          block.append(el('div','camp-line',note+travel+(ru?' · оставайся до ':' · stay until ')+gameTime(cast.time+15)));
+          const hit=el('div','camp-line',ru?'Бараки под ×3 · ':'Boosted barracks · ');
+          hit.append(el('strong','',d.coverage.map(x=>x.node+(x.seconds<15?' ('+x.seconds+(ru?' с)':' s)'):'')).join(' / ')));
+          block.append(hit);
+          const at=openSelection.rally>=0?180+30*openSelection.rally:180;
+          if(cast.time+15>at)block.append(el('div','stock-pick',gameTime(at)+(at<=cast.time?
+            (ru?' · этот баф ещё не дал войск':' · this cast has not produced troops yet'):
+            (ru?' · к этому моменту баф работает лишь ':' · buff has been active for ')+(at-cast.time)+(ru?' с':' s'))));
+        }
+        cards.append(block);
+      }
+      return cards;
+    }
+    function contactSummary(box,plan,ru){
+      const items=Object.entries(plan.players),team=items.length>1;
+      const title=team?(ru?'Пара':'Team'):(ru?'Запас':'In camps');
+      const fmt=n=>Math.round(n).toLocaleString(ru?'ru-RU':'en-US');
+      const sec=i=>gameTime(180+i*30);
+      const root=el('div','team-stock');
+      box.replaceChildren(root);
+      const text=(s,cls='stock-note')=>root.append(el('div',cls,s));
+      const button=(container,s,fn,on)=>{
+        const b=el('button','locate',s);
+        b.type='button';b.onclick=fn;
+        if(on!==undefined)b.setAttribute('aria-pressed',String(on));
+        container.append(b);
+      };
+      const risk=items.filter(([,p])=>p.solo2).map(([c])=>playerName(c));
+      if(fightData().safe){
+        if(risk.length)text(risk.join(' + ')+(ru?' · Второй одиночный захват только при 40+ HP.':' · 40+ HP required for the second solo fight.'),'stock-pick');
+        const b=el('div','contact-switches');
+        for(const safe of [false,true])button(b,safe?(ru?'Без второго боя':'Skip second fight'):(ru?'С захватом при 40+ HP':'With second fight'),()=>{
+          changePlan(true,0,safe);openingPanel.scrollIntoView({block:'start'});
+        },safe===openSelection.safe);
+        root.append(b);
+      }
+      text(ru?'Нажми на шаг, чтобы найти точку. Число — барак, P — станция. Время под стройкой означает её начало. Цифры в скобках показывают, сколько секунд барак работал под ×3, если меньше 15 с.':'Select a step to locate its site. Numbers are barracks, P means a plant. Build times show when to start. Parentheses show partial boosts shorter than 15 s.');
+      root.append(openingCards(plan,ru));
+      root.append(el('h4','',ru?'Запас до сбора войск':'Reserves before rallying'));
+      const wrap=el('div','stock-scroll'),table=el('table','');
+      function row(label,nums,head=false,active=false){
+        const tr=el('tr',active?'active':'');
+        tr.append(el(head?'th':'td','',label));
+        for(const n of nums)tr.append(el(head?'th':'td',active?'best':'',head?n:fmt(n)));
+        table.append(tr);
+      }
+      row(ru?'В лагерях':'In camps',['3:00','3:30','4:00'],true);
+      row(title,plan.stock,false,true);
+      if(team)for(const [c,p] of items)row(playerName(c),p.stock);
+      row(ru?'На фланге':'Forward',plan.front);
+      row(ru?'Обычный ×3 ★':'Standard ×3 ★',plan.normal[0].stock);
+      wrap.append(table);root.append(wrap);
+      text(ru?'Фланг уже входит в общий запас. ★ — обычная очередь развития.':'Forward troops are included in the total. ★ is the standard growth plan.');
+      if(plan.layout.remove.length)text((ru?'Оставить бараки вместо ПП из обычной очереди · ':'Keep barracks in place of standard plants · ')+plan.layout.remove.join(', '));
+      root.append(el('h4','',ru?'Сбор в передовом лагере':'Rally in a forward camp'));
+      text(ru?'Выберите один срок. Приказы на сбор добавятся в очередь ниже. У каждого игрока своя точка.':'Choose one deadline to insert dispatches below. Each player rallies separately.');
+      const picks=el('div','contact-switches');
+      for(const i of [-1,0,1,2])button(picks,i<0?(ru?'Без сбора':'No rally'):sec(i),()=>{
+        const scroll=viewerContent.scrollTop;
+        openSelection.rally=i;strategyLabels();skillTimes();renderOpening();viewerContent.scrollTop=scroll;
+      },i===openSelection.rally);
+      root.append(picks);
+      const j=openSelection.rally;
+      if(j>=0){
+        for(const [c,p] of items){
+          const a=p.rally[j];
+          const target=el('div','contact-switches');
+          button(target,playerName(c)+' → '+a.node+' · '+fmt(a.count),()=>locateNode(a.node));
+          root.append(target);
+          text((ru?'В лагере к ':'At the camp by ')+sec(j)+(ru?' · паузы стоят ':' · pause cost ')+a.cost.toLocaleString(ru?'ru-RU':'en-US')+(ru?' бойцов':' troops'));
+        }
+        text((ru?'Во всех лагерях после сбора · ':'All camps after rallying · ')+fmt(plan.stock[j]-items.reduce((s,[,p])=>s+p.rally[j].cost,0)),'stock-pick');
+        text(ru?'Сбор может опустошить тыл. Оставьте гарнизон, если противник идёт в обход.':'Rear camps may be emptied. Keep defenders if an enemy can flank you.');
+      }else{
+        for(const [c,p] of items)text(playerName(c)+' · '+p.rally.map(a=>fmt(a.count)).join(' / ')+(ru?' к каждому сроку':' by each deadline'),'stock-pick');
+      }
+      text(ru?'В шагах нажмите «Показать», чтобы увидеть маршрут сбора. ⚡ усиливает свои бараки на 15 с здесь и через одну дорогу. Перезарядка 120 с.':'Use Show to see rally routes. ⚡ affects your barracks here and one road away for 15 s. Cooldown is 120 s.');
+    }
     function renderOpening() {
       const plan=currentPlan();
       const box=document.querySelector('.opening-note'),ru=language==='ru';
-      openingSummary.textContent=t('assumptions');
+      if(deliveries.parentElement)deliveries.parentElement.hidden=!!plan.contact;
+      openingSummary.textContent=plan.contact?(ru?
+        'Цель — наибольший средний запас в лагерях за 61 секунду с 3:00 до 4:00. Войска в пути, потери и расходы вычтены. С 3:00 новых строек и захватов нет. Каждый срок предполагает, что до него враг не вмешался.':
+        'Maximise the mean reserve in camps over 61 seconds from 3:00 through 4:00. In-transit units, casualties and spending are excluded. No new builds or captures from 3:00. Each deadline assumes no earlier enemy contact.'):t('assumptions');
       if(plan.nextCasts){
         openingSummary.textContent=ru?
           'Расчёт без противника. ×3 действует 15 с на свои бараки здесь и через одну дорогу. Следующая активка доступна через 120 с. Зелёное кольцо показывает работающий барак, голубое — готовую станцию.':
@@ -1236,7 +1440,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         openingSummary.prepend(ru?'★ — лучший найденный вариант по среднему накопленному выпуску к 3:00, 4:00, 5:00 и 6:00. В 2×2 показан результат пары. «После ПП» — с момента готовности своей первой станции. ':'★ marks the highest average cumulative production at 3:00, 4:00, 5:00 and 6:00. In 2v2 the score is the team total. Late casts start once your first plant is complete. ');
         if(Object.values(plan.players).some(p=>p.solo2)) openingSummary.prepend(ru?'Для второго одиночного захвата нужно не менее 40 HP у генерала. ':'A second solo capture requires at least 40 HP. ');
       }
-      if(!plan.seq&&openSelection.mode==='2v2'&&openSelection.name==='Archipelago')
+      if(!plan.contact&&!plan.seq&&openSelection.mode==='2v2'&&openSelection.name==='Archipelago')
         openingSummary.prepend(ru?'Обоим игрокам — 65 бойцов на первую точку, генерал в центр своего острова. Дождитесь двух работающих бараков. Активки в центре на 0:30, 2:30 и 4:30. Во время первой не отправляйте войска из бараков. ':'Both players send 65 troops to the first camp and the general to the center of their own island. Wait for both barracks to start producing. Cast in the center at 0:30, 2:30 and 4:30. Avoid dispatching from barracks during the first boost. ');
       if(openSelection.mode==='2v2'&&openSelection.name==='Oasis')
         openingSummary.textContent+=ru?' Позиции нейтральных станций 22 и 44 на Oasis пока не подтверждены.':' Neutral plant positions 22 and 44 on Oasis are estimates.';
@@ -1305,7 +1509,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         }
         line('production-stat',ru?'Без иконки на обычной точке оставляйте барак. Дальние ПП без номера — на случай расширения. Изменения к классической схеме ниже.':'Keep barracks at ordinary sites without icons. Unnumbered distant plants are for expansion. Changes from Classic are shown below.');
       }
-      if(changed){
+      if(plan.contact)contactSummary(box,plan,ru);
+      document.getElementById('opening-title').textContent=plan.contact?(ru?'Стройки и активки ×3':'Builds and ×3 casts'):t('openingSteps');
+      if(changed&&!plan.contact){
         for(const [list,title] of [[plan.layout.add,ru?'Станция':'Plant'],[plan.layout.remove,ru?'Барак':'Barracks']]){
           for(const node of list){
             const show=el('button','locate',title+' · '+node);
@@ -1338,7 +1544,13 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           if(Number.isFinite(m.arrival??m.end))detail+=' · '+t('arrive')+' '+gameTime(m.arrival??m.end);
           if(Number.isFinite(m.pause??m.pauseUntil))detail+=(ru?' · пауза до ':' · paused until ')+gameTime(m.pause??m.pauseUntil);
           add(m.time,code,m.route.join(' → '),detail,m.route.at(-1));
-          if(plan.nextCasts&&openSelection.mode==='1v1'&&/^[TG][12]$/.test(code))actions.at(-1).castId='start-'+code;
+          if((plan.nextCasts||plan.contact)&&openSelection.mode==='1v1'&&/^[TG][12]$/.test(code))actions.at(-1).castId='start-'+code;
+        }
+        if(plan.contact&&openSelection.rally>=0){
+          for(const m of p.rally[openSelection.rally].moves){
+            add(m.time,ru?'Сбор':'Rally',m.route.join(' → '),t('troops')+' × '+m.count+' · '+t('arrive')+' '+gameTime(m.arrival)+(m.pause?(ru?' · пауза до ':' · paused until ')+gameTime(m.pause):''),m.route.at(-1));
+            actions.at(-1).rally=m;
+          }
         }
         p.builds.forEach((b,i)=>{
           const isPlant=b.kind==='P';
@@ -1369,7 +1581,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           actions.at(-1).castId='cast-'+cap+'-'+i;
         });
         for(const a of actions.sort((a,b)=>a.at-b.at)){
-          const row=el('li','opening-step');
+          const row=el('li',a.rally?'opening-step contact-step':'opening-step');
           const when=el('div','');
           when.append(el('span','step-code',a.code),el('span','step-time',gameTime(a.at)));
           const what=el('div','');
@@ -1377,8 +1589,8 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           const locate=el('button','locate',t('locate'));
           locate.type='button';
           locate.addEventListener('click',()=>{
-            const btn=a.castId&&document.getElementById(a.castId);
-            if(btn)btn.setAttribute('aria-pressed','false');
+            const btn=a.rally?Object.assign(locate,{detail:{move:a.rally,route:a.rally.route},caption:playerName(cap)+' × '+a.rally.count}):a.castId&&document.getElementById(a.castId);
+            if(btn&&!a.rally)btn.setAttribute('aria-pressed','false');
             locateNode(a.node,btn);
           });
           row.append(when,what,locate);
@@ -1386,6 +1598,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
         }
       }
       stepList.replaceChildren(steps);
+      if(plan.contact)return;
       const late=el('li','guide-heading',ru?'После полной застройки':'After full development');
       stepList.append(late);
       for(const [cap,node] of Object.entries(plan.layout.cast)){
@@ -1399,7 +1612,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     function setOpeningVisible(visible) {
       openingPanel.hidden = !visible;
       guideToggle.setAttribute('aria-expanded', String(visible));
-      guideToggle.textContent = t(visible ? 'hideSteps' : 'openingSteps');
+      guideToggle.textContent = visible?t('hideSteps'):openSelection.contact?(language==='ru'?'Стройки и ×3':'Builds & ×3'):t('openingSteps');
       if (visible) renderOpening();
     }
 
@@ -1416,10 +1629,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       viewerImage.alt = `${name} — ${label}`;
       viewerError.textContent = t('missing');
       skillTimes();
-      const order = t(mode === '1v1' && !currentPlan().nextCasts ? 'soloPlants' : 'teamPlants');
+      const order = currentPlan().contact?(language==='ru'?'Число — барак, P — станция. До боя строй только по номерам.':'Numbers are barracks, P means plant. Build only numbered sites before combat.'):t(mode === '1v1' && !currentPlan().nextCasts ? 'soloPlants' : 'teamPlants');
       document.querySelector('.viewer-foot [data-i18n="resolution"]').textContent = order + (currentPlan().neutral.length ? ' ' + t('neutralPlants') : '');
       if (!openingPanel.hidden) renderOpening();
-      guideToggle.textContent = t(openingPanel.hidden ? 'openingSteps' : 'hideSteps');
+      guideToggle.textContent = !openingPanel.hidden?t('hideSteps'):openSelection.contact?(language==='ru'?'Стройки и ×3':'Builds & ×3'):t('openingSteps');
     }
 
     function displayViewerOption() {
@@ -1436,7 +1649,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     }
 
     function openViewer(name, options, index, opener) {
-      openSelection = { name, options, index, opener, mode: activeMode, strategy:0 };
+      openSelection = { name, options, index, opener, mode: activeMode, strategy:0,contact:contactMode,safe:false,rally:-1 };
       document.querySelector('#view-title').textContent = name;
       guideToggle.hidden = false;
       setOpeningVisible(false);
@@ -1448,7 +1661,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       if (!viewer.open || openSelection.options.length <= 1) return;
       const count = openSelection.options.length;
       openSelection.index = (openSelection.index + step + count) % count;
-      openSelection.strategy=0;
+      openSelection.strategy=0;openSelection.safe=false;openSelection.rally=-1;
       displayViewerOption();
     }
 
@@ -1531,7 +1744,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 
     function showCatalog(mode) {
       activeMode = mode;
-      document.getElementById('catalog-report').href='compare.html?lang='+language+'&mode='+mode;
+      document.getElementById('catalog-report').href=reportFile+'?lang='+language+'&mode='+mode;
       document.querySelectorAll('.atlas-nav a').forEach(link=>link.hash=mode);
       document.body.dataset.mode = mode;
       landing.hidden = true;
@@ -1563,7 +1776,9 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
       language = next;
       viewerArtFrame.title=t('enlargeMap');
       viewerArtFrame.setAttribute('aria-label',t('enlargeMap'));
-      document.querySelector('.hero-report').href='compare.html?lang='+language;
+      document.querySelector('.hero-report').href=reportFile+'?lang='+language;
+      if(activeMode)document.getElementById('catalog-report').href=reportFile+'?lang='+language+'&mode='+activeMode;
+      document.querySelectorAll('.atlas-nav a').forEach(a=>{const url=new URL(a.href);url.searchParams.set('lang',language);a.href=url.href});
       document.documentElement.lang = language;
       try { localStorage.setItem('atlas-language', language); } catch {}
       document.querySelectorAll('[data-i18n]').forEach(element => {
@@ -1656,6 +1871,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
           const strategy=timingPlans[name][side].findIndex(x=>x.seq===request.get('plan'));
           if(button){
             openViewer(name,options,index,button);
+            if(contactMode&&request.get('safe')==='1'&&fightData().safe)changePlan(true,0,true);
             if(strategy>0){selector.value=String(strategy);selector.onchange()}
           }
         }

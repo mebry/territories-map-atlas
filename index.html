@@ -624,6 +624,10 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
   .site-header .language-switch button{min-width:30px}
 }
 @media(max-width:360px){.site-header .brand{display:none}.header-tools{width:100%;justify-content:space-between}}
+
+@media(max-width:920px){.site-header .brand-name{display:none}.site-header{padding-inline:12px}.header-tools{gap:6px}.atlas-nav a{padding:7px 8px;font-size:12px}}
+@media(max-width:530px){.site-header .brand{display:none}.site-header{padding:0 6px}.header-tools{width:100%;justify-content:space-between}.atlas-nav{gap:1px}.atlas-nav a{padding:6px 5px;font-size:11px}.site-header .language-switch button{min-width:28px;padding:4px}}
+@media(max-width:375px){.atlas-nav a{font-size:10px;padding-inline:3px}.header-tools{gap:2px}}
 </style>
 </head>
 <body>
@@ -636,6 +640,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
 <nav class="atlas-nav" aria-label="Atlas">
 <a href="index.html" aria-current="page" data-i18n="classicMode">Classic</a>
 <a href="general/index.html" data-i18n="generalMode">⚡ General ×3</a>
+<a href="general/index.html?plan=contact" data-i18n="contactMode">×3 · Fight 3–4 min</a>
 </nav>
 <div class="language-switch" role="group" aria-label="Language" data-i18n-aria="language"><button type="button" data-language="en" lang="en" aria-pressed="true">EN</button><button type="button" data-language="ru" lang="ru" aria-pressed="false">RU</button></div>
 </div>
@@ -723,6 +728,7 @@ body[data-mode] .site-header { background: rgba(8, 20, 30, .55); }
     const openingSummary = document.querySelector('#opening-summary');
     const stepList = document.querySelector('#opening-steps');
     const translations = {
+      contactMode: ['×3 · Fight 3–4 min','×3 · Бой 3–4 мин'],
       classicMode: ['Classic','Классика'], generalMode: ['⚡ General ×3','⚡ Генерал ×3'],
       home: ['Territories Atlas — home', 'Territories Atlas — главная'],
       language: ['Language', 'Язык'],
